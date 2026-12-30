@@ -6,7 +6,7 @@ import { S } from './game/state.js';
 import { currentObjective } from './game/trains.js';
 import { pressAction, refreshObjective, update } from './game/update.js';
 import { $, banner } from './ui/dom.js';
-import { checkOrientation, closeSchedule, openSchedule, refreshHUD, refreshSched, startShift } from './ui/hud.js';
+import { checkOrientation, closeSchedule, isPortraitPhone, openSchedule, refreshHUD, refreshPaused, refreshSched, startShift } from './ui/hud.js';
 import { init3D, resize3D, showErr } from './world/renderer.js';
 import { syncScene } from './world/scene.js';
 
@@ -14,21 +14,27 @@ import { syncScene } from './world/scene.js';
 $("btnStart").addEventListener("click",startShift);
 $("btnAgain").addEventListener("click",startShift);
 $("btnMenu").addEventListener("click",function(){
-  $("endOverlay").hidden=true; $("menuOverlay").hidden=false; S.G=null;
-  refreshObjective();
+  $("endOverlay").hidden=true; $("scheduleOverlay").hidden=true; $("menuOverlay").hidden=false;
+  $("banner").hidden=true; $("toast").className="toast";
+  document.body.classList.remove("playing");
+  S.G=null; sireneSound(false);
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  refreshObjective(); refreshHUD(); refreshSched();
 });
 $("btnAction").addEventListener("click",pressAction);
 $("btnSchedule").addEventListener("click",function(){
   if($("scheduleOverlay").hidden) openSchedule(); else closeSchedule();
 });
 $("btnCloseSchedule").addEventListener("click",closeSchedule);
-$("btnPause").addEventListener("click",function(){
-  if(!S.G||S.G.phase!=="playing") return;
-  S.G.paused=!S.G.paused; S.G.pausedBySchedule=false;
-  if(S.G.paused){ sireneSound(false); banner("<b>Jeda.</b> Perlintasan dibekukan.",false,999); }
-  else{ if(S.G.sirene) sireneSound(true); $("banner").hidden=true; }
+function togglePause(){
+  if(!S.G||S.G.phase!=="playing"||isPortraitPhone()) return;
+  if(!$("scheduleOverlay").hidden) return;
+  S.G.pausedManual=!S.G.pausedManual; refreshPaused();
+  if(S.G.pausedManual) banner("<b>Jeda.</b> Perlintasan dibekukan.",false,999);
+  else $("banner").hidden=true;
   refreshHUD();
-});
+}
+$("btnPause").addEventListener("click",togglePause);
 $("btnSound").addEventListener("click",function(){
   S.soundOn=!S.soundOn;
   this.textContent=S.soundOn?"♪":"✕";
@@ -38,18 +44,28 @@ $("btnSound").addEventListener("click",function(){
 });
 document.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
+  if(k==="escape"){
+    e.preventDefault();
+    if(!$("scheduleOverlay").hidden) closeSchedule();
+    else togglePause();
+    return;
+  }
   if(k==="tab"){
     e.preventDefault();
+    if(isPortraitPhone()||!S.G||S.G.phase!=="playing") return;
     if($("scheduleOverlay").hidden) openSchedule(); else closeSchedule();
     return;
   }
   if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0) e.preventDefault();
+  if(isPortraitPhone()){ S.keysDown={}; return; } /* overlay portrait: keyboard tidak mengaktifkan apa pun */
   S.keysDown[k]=true;
   if(e.repeat) return;
   if(!S.G||S.G.phase!=="playing") return;
+  if(!$("scheduleOverlay").hidden) return;
   if(k==="e"||k===" ") pressAction();
   else if(k==="q") actSemboyan();
   else if(k==="k") actKaret();
+  else if(k==="p") togglePause();
 });
 document.addEventListener("keyup",function(e){ S.keysDown[e.key.toLowerCase()]=false; });
 window.addEventListener("blur",function(){ S.keysDown={}; S.joyVec.x=0; S.joyVec.y=0; });

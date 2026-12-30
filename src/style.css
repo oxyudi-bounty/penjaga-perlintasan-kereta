@@ -5,7 +5,8 @@
   }
   html,body{margin:0;height:100%;background:#79a86b;color:var(--ink);
     font-family:Barlow,system-ui,sans-serif;overscroll-behavior:none}
-  button{font-family:inherit;cursor:pointer}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+  body:not(.playing) .hud,body:not(.playing) .joy,body:not(.playing) .actions{display:none}
   .stage{position:fixed;inset:0;overflow:hidden;background:#79a86b}
   canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
   /* HUD kecil di pojok */
@@ -152,6 +153,10 @@
     .banner{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px}
     .toast{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .card{padding:13px 16px 11px;max-width:620px}
+    .log li:nth-child(n+5){display:none}
+    #btnCloseSchedule{position:sticky;bottom:0}
+    #endOverlay .bigbtn{width:49%;display:inline-block;vertical-align:top}
+    #endOverlay .bigbtn.alt{margin-left:1%}
     .card h1{font-size:29px}.card h2{font-size:27px}
     .card p{font-size:13.5px;margin:4px 0}
     .sched{margin:6px 0}.sched li{padding:4px 2px;font-size:14px}
