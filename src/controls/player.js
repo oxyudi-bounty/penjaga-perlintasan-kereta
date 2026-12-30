@@ -56,7 +56,7 @@ export function movePlayer(dt){
   }
   /* mengawasi dari luar pos */
   var tr=S.G.cycleTrain;
-  if(tr&&!tr.tailClear&&!insidePos()&&(tr.entered||tr.tArrive<11)){
+  if(tr&&!tr.tailClear&&!insidePos()&&(tr.entered||tr.tArrive<20)){
     tr.watched=true;
   }
   /* berdiri di area rel saat KA melintas = berbahaya */
@@ -91,5 +91,6 @@ export function initJoystick(){
   }
   base.addEventListener("pointerup",end);
   base.addEventListener("pointercancel",end);
+  base.addEventListener("lostpointercapture",end);
 }
 
