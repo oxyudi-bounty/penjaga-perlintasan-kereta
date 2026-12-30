@@ -78,9 +78,15 @@ export function resize3D(){
   S.camera.fov=S.camera.aspect<0.75?74:(S.camera.aspect<1.1?68:62);
   S.camera.updateProjectionMatrix();
 }
+var errShownAt=0, errTimer=null;
 export function showErr(msg){
   var el=$("errOverlay");
-  if(el&&el.hidden){ el.hidden=false; el.textContent=msg; }
+  if(!el||!el.hidden) return;
+  if(Date.now()-errShownAt<30000) return; /* jangan menetap / muncul berulang */
+  errShownAt=Date.now();
+  el.hidden=false; el.textContent=msg;
+  clearTimeout(errTimer);
+  errTimer=setTimeout(function(){ el.hidden=true; },5000);
 }
 window.addEventListener("error",function(e){
   if(e&&e.message) showErr("Ada kendala tampilan: "+e.message);
