@@ -4,8 +4,8 @@ import { initJoystick } from './controls/player.js';
 import { actKaret, actSemboyan, interact } from './game/actions.js';
 import { S } from './game/state.js';
 import { currentObjective } from './game/trains.js';
-import { pressAction, refreshObjective, update } from './game/update.js';
-import { $, banner } from './ui/dom.js';
+import { expandObjective, pressAction, refreshObjective, update } from './game/update.js';
+import { $, banner, hideBanner } from './ui/dom.js';
 import { checkOrientation, closeSchedule, isPortraitPhone, openSchedule, refreshHUD, refreshPaused, refreshSched, startShift } from './ui/hud.js';
 import { init3D, resize3D, showErr } from './world/renderer.js';
 import { syncScene } from './world/scene.js';
@@ -15,13 +15,14 @@ $("btnStart").addEventListener("click",startShift);
 $("btnAgain").addEventListener("click",startShift);
 $("btnMenu").addEventListener("click",function(){
   $("endOverlay").hidden=true; $("scheduleOverlay").hidden=true; $("menuOverlay").hidden=false;
-  $("banner").hidden=true; $("toast").className="toast";
+  hideBanner(); $("toast").className="toast";
   document.body.classList.remove("playing");
   S.G=null; sireneSound(false);
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   refreshObjective(); refreshHUD(); refreshSched();
 });
 $("btnAction").addEventListener("click",pressAction);
+$("objective").addEventListener("click",expandObjective);
 $("btnSchedule").addEventListener("click",function(){
   if($("scheduleOverlay").hidden) openSchedule(); else closeSchedule();
 });
@@ -30,8 +31,8 @@ function togglePause(){
   if(!S.G||S.G.phase!=="playing"||isPortraitPhone()) return;
   if(!$("scheduleOverlay").hidden) return;
   S.G.pausedManual=!S.G.pausedManual; refreshPaused();
-  if(S.G.pausedManual) banner("<b>Jeda.</b> Perlintasan dibekukan.",false,999);
-  else $("banner").hidden=true;
+  if(S.G.pausedManual) banner("<b>Jeda.</b> Perlintasan dibekukan.",false,2.5);
+  else hideBanner();
   refreshHUD();
 }
 $("btnPause").addEventListener("click",togglePause);
