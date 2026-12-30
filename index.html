@@ -20,78 +20,88 @@
   button{font-family:inherit;cursor:pointer}
   .stage{position:fixed;inset:0;overflow:hidden;background:#79a86b}
   canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-  /* HUD atas */
-  .hud{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;gap:6px;align-items:stretch;
-    padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0;pointer-events:none}
-  .hud .cell{background:var(--plate);border:1px solid var(--line);border-radius:10px;padding:4px 10px 5px;min-width:0}
+  /* HUD kecil di pojok */
+  .hud{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;
+    align-items:flex-start;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0;pointer-events:none}
+  .hud-left,.hud-right{display:flex;gap:6px;align-items:stretch}
+  .hud .cell{background:var(--plate);border:1px solid var(--line);border-radius:10px;padding:4px 10px 5px;
+    display:flex;align-items:baseline;gap:7px}
   .hud .lab{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .hud .val{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1.02;
+  .hud .val{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;line-height:1;
     white-space:nowrap;font-variant-numeric:tabular-nums}
-  .hud .grow{flex:1 1 auto}
-  .hud .grow .val{white-space:normal;font-size:20px;color:var(--amber)}
+  .hud .ka .val{color:var(--amber);font-size:19px}
   .hudbtn{pointer-events:auto;background:var(--plate);border:1px solid var(--line);color:var(--ink);
-    border-radius:10px;padding:0 12px;font-weight:700;font-size:13px;min-height:44px}
+    border-radius:10px;padding:0 11px;font-weight:700;font-size:13px;min-height:36px}
   .hudbtn:active{background:rgba(20,52,44,.9)}
-  /* petunjuk tugas */
-  .objective{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
-    z-index:19;width:max-content;max-width:94vw;background:rgba(8,24,20,.82);border:1px solid rgba(255,182,39,.6);
-    border-radius:12px;padding:7px 14px;text-align:center;pointer-events:none}
-  .objective .step{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--amber);text-transform:uppercase}
-  .objective .task{font-size:17px;font-weight:700;line-height:1.25}
-  .objective.danger{border-color:var(--red);background:rgba(60,8,12,.88)}
+  /* satu petunjuk tugas besar */
+  .objective{position:absolute;top:calc(50px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    z-index:19;width:min(600px,60vw);background:rgba(8,24,20,.88);border:2px solid rgba(255,182,39,.75);
+    border-radius:16px;padding:8px 18px 10px;text-align:center;pointer-events:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);transition:background .25s,border-color .25s}
+  .objective .obj-top{display:flex;align-items:center;justify-content:center;gap:12px}
+  .objective .step{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+  .objective .dots{display:flex;gap:5px}
+  .objective .dots span{width:21px;height:21px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+    color:rgba(255,255,255,.65);font-size:11.5px;font-weight:800;line-height:18px;text-align:center}
+  .objective .dots span.done{background:var(--green);border-color:var(--green);color:#fff}
+  .objective .dots span.now{background:var(--amber);border-color:#ffe9a0;color:#17302a;
+    box-shadow:0 0 0 3px rgba(255,182,39,.35)}
+  .objective .task{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;
+    line-height:1.05;text-transform:uppercase;letter-spacing:.02em;margin-top:2px}
+  .objective .hint{font-size:14.5px;font-weight:600;color:#dfeee6;line-height:1.3;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .objective .arrow{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+    border-radius:50%;background:var(--amber);color:#17302a;font-size:19px;font-weight:900;flex:none}
+  .objective .arrow i{font-style:normal;display:block;transition:transform .12s linear}
+  .objective .arrow[hidden]{display:none}
+  .objective.danger{border-color:var(--red);background:rgba(60,8,12,.92)}
   .objective.danger .step{color:#ff8b96}
+  .objective.flash{border-color:var(--green);background:rgba(10,64,42,.94)}
+  .objective[hidden]{display:none}
   /* pesan HT / banner */
-  .banner{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(178px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:18;width:max-content;max-width:94vw;background:rgba(8,24,20,.88);border:1px solid var(--line);
-    border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;text-align:center;pointer-events:none}
+  .banner{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:18;width:max-content;max-width:min(620px,62vw);background:rgba(8,24,20,.88);border:1px solid var(--line);
+    border-radius:12px;padding:7px 14px;font-size:14.5px;line-height:1.35;text-align:center;pointer-events:none}
   .banner b{color:var(--amber)}
   .banner.danger{border-color:var(--red);background:rgba(60,8,12,.9)}
   .banner.danger b{color:#ff8b96}
   .banner[hidden]{display:none}
-  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(236px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:18;background:rgba(8,24,20,.92);border:1px solid var(--line);padding:7px 16px;border-radius:99px;
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:18;background:rgba(8,24,20,.92);border:1px solid var(--line);padding:6px 16px;border-radius:99px;
     font-weight:800;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;
     width:max-content;max-width:94vw}
   .toast.show{opacity:1}.toast.plus{color:#7be495}.toast.minus{color:#ff8b96}
-  /* titik bidik */
-  .crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;
-    width:26px;height:26px;border:2.5px solid rgba(255,255,255,.85);border-radius:50%;
-    box-shadow:0 0 0 1.5px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(0,0,0,.2);pointer-events:none;
-    transition:border-color .12s,transform .12s}
-  .crosshair::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
-    background:rgba(255,255,255,.9);transform:translate(-50%,-50%)}
-  .crosshair.hot{border-color:#ffd60a;transform:translate(-50%,-50%) scale(1.22)}
-  .crosshair.hot::after{background:#ffd60a}
-  .targetlabel{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:15;
-    background:rgba(8,24,20,.82);border:1px solid rgba(255,214,10,.65);color:#ffe97a;border-radius:99px;
-    padding:4px 14px;font-weight:800;font-size:14.5px;pointer-events:none;white-space:nowrap;max-width:94vw}
-  .targetlabel[hidden]{display:none}
   /* joystick */
-  .joy{position:absolute;left:14px;z-index:22;width:124px;height:124px;border-radius:50%;
-    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  .joy{position:absolute;left:14px;z-index:22;width:118px;height:118px;border-radius:50%;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:rgba(8,24,20,.4);border:2px solid rgba(255,255,255,.45);touch-action:none;
     display:flex;align-items:center;justify-content:center}
-  .joy::after{content:"GERAK";position:absolute;bottom:10px;font-size:10px;font-weight:800;
-    letter-spacing:.16em;color:rgba(255,255,255,.8);pointer-events:none}
-  .joyKnob{width:54px;height:54px;border-radius:50%;background:rgba(255,182,39,.94);
+  .joy::after{content:"GERAK";position:absolute;bottom:9px;font-size:10px;font-weight:800;
+    letter-spacing:.16em;color:rgba(255,255,255,.85);pointer-events:none}
+  .joyKnob{width:52px;height:52px;border-radius:50%;background:rgba(255,182,39,.94);
     border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none}
-  /* tombol aksi kanan */
-  .actions{position:absolute;right:12px;z-index:22;display:flex;flex-direction:column;gap:9px;align-items:flex-end;
-    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .actbtn{border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:16px;font-weight:800;
-    box-shadow:0 5px 0 rgba(0,0,0,.35);text-align:center;line-height:1.15}
-  .actbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-  .actbtn small{display:block;font-size:10.5px;font-weight:700;opacity:.85;letter-spacing:.06em}
-  #btnInteract{background:#b8860b;min-width:148px;min-height:74px;font-size:19px;padding:10px 14px}
-  #btnInteract[hidden]{display:none}
-  #btnSemboyan{background:#0e7a4c;min-width:128px;min-height:58px;font-size:16.5px;padding:8px 12px}
-  #btnKaret{background:#22577a;min-width:128px;min-height:58px;font-size:16.5px;padding:8px 12px}
-  .keyhint{position:absolute;left:50%;transform:translateX(-50%);z-index:14;pointer-events:none;
-    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:rgba(8,24,20,.62);color:#dfeee6;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;
-    white-space:nowrap}
-  @media(max-width:760px){.keyhint{display:none}}
-  .err{position:absolute;left:10px;right:10px;top:150px;z-index:70;background:rgba(60,8,12,.94);
+  /* SATU tombol aksi besar, label mengikuti langkah */
+  .actions{position:absolute;right:14px;z-index:22;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #btnAction{width:202px;min-height:88px;border-radius:20px;border:3px solid rgba(255,255,255,.75);
+    color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:29px;font-weight:700;letter-spacing:.03em;
+    line-height:1.02;text-transform:uppercase;padding:10px 14px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+  #btnAction small{display:block;font-family:Barlow,sans-serif;font-size:11.5px;font-weight:800;
+    letter-spacing:.14em;opacity:.92;margin-top:3px}
+  #btnAction:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  #btnAction.kind-red{background:#c0272d}
+  #btnAction.kind-blue{background:#1d6fb8}
+  #btnAction.kind-green{background:#0e8a54}
+  #btnAction.kind-orange{background:#d96c06}
+  #btnAction.kind-amber{background:#b8860b}
+  #btnAction.ready{animation:btnPulse 1.05s ease-in-out infinite}
+  #btnAction.dim{background:#46524c;border-color:rgba(255,255,255,.35);color:#cfd8d2;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  #btnAction.shake{animation:btnShake .32s ease-in-out}
+  #btnAction[hidden]{display:none}
+  @keyframes btnPulse{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 0 0 rgba(255,214,10,.55)}
+    50%{box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 0 13px rgba(255,214,10,0)}}
+  @keyframes btnShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .err{position:absolute;left:10px;right:10px;top:170px;z-index:70;background:rgba(60,8,12,.94);
     color:#ffd7db;border:1px solid var(--red);border-radius:12px;padding:10px 14px;font-size:14px}
   .err[hidden]{display:none}
   /* overlay menu / jadwal / hasil */
@@ -104,7 +114,7 @@
   .card h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;margin:0 0 6px;text-transform:uppercase}
   .card p{margin:6px 0;font-size:15px;line-height:1.45}
   .card .sub{color:#4c665c;font-weight:700}
-  .card .flow{font-weight:800;color:#0e6b4f;text-align:center;font-size:15.5px}
+  .card .flow{font-weight:800;color:#0e6b4f;text-align:center;font-size:16px}
   .card .keys{text-align:center;color:#4c665c;font-size:13.5px}
   .sched{list-style:none;margin:10px 0;padding:0}
   .sched li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed #c9d4c6;font-size:15px}
@@ -112,9 +122,6 @@
   .sched .tm{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700}
   .sched .st{font-weight:800;white-space:nowrap}
   .st.wait{color:#5b7568}.st.come{color:#b8860b}.st.pass{color:#0e7a4c}.st.done{color:#5b7568}
-  .controls-list{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
-  .controls-list dt{font-weight:800;background:#17302a;color:#ffcf3f;border-radius:6px;padding:1px 9px;height:fit-content;white-space:nowrap;text-align:center}
-  .controls-list dd{margin:0}
   .bigbtn{width:100%;background:#0e6b4f;color:#fff;border:none;border-radius:12px;font-size:21px;font-weight:700;
     padding:13px;margin-top:12px;font-family:"Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;min-height:52px}
   .bigbtn:active{transform:translateY(1px)}
@@ -130,25 +137,6 @@
   .log li{padding:4px 0;border-bottom:1px dashed #d8e0d2}
   .log li:last-child{border-bottom:none}
   .log time{color:#b8860b;font-weight:800;margin-right:7px;font-variant-numeric:tabular-nums}
-  @media(max-width:560px){
-    .hud{flex-wrap:wrap;gap:5px}
-    .hud .val{font-size:20px}.hud .grow .val{font-size:16.5px}
-    .hud .cell{padding:3px 9px 4px;flex:none}
-    .hud .grow{flex:1 1 130px;min-width:0}
-    .hud .lab{white-space:nowrap}
-    .hudbtn{order:5;min-height:36px;padding:0 11px;font-size:12.5px;margin-left:auto}
-    .hudbtn + .hudbtn{margin-left:0}
-    .objective{top:calc(108px + env(safe-area-inset-top,0px))}
-    .objective .task{font-size:15.5px}
-    .joy{width:112px;height:112px;left:10px}
-    .joyKnob{width:48px;height:48px}
-    #btnInteract{min-width:132px;min-height:68px;font-size:17px}
-    #btnSemboyan,#btnKaret{min-width:116px;min-height:54px;font-size:15px}
-    .card{padding:15px 15px 12px}
-    .card h1{font-size:31px}.card p{font-size:14px}
-    .banner{font-size:13.5px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .toast{bottom:calc(252px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  }
   .rotate{position:absolute;inset:0;z-index:80;background:rgba(7,20,17,.92);display:none;
     align-items:center;justify-content:center;padding:24px;text-align:center}
   .rotate .phone{width:54px;height:96px;border:4px solid #ffcf3f;border-radius:12px;margin:0 auto 18px;
@@ -162,29 +150,33 @@
     .rotate{display:flex}
   }
   @media(max-height:520px){
-    .hud .val{font-size:19px}.hud .grow .val{font-size:16px}
-    .hud .cell{padding:2px 9px 3px}
-    .hudbtn{min-height:38px;padding:0 11px;font-size:12.5px}
-    .objective{top:calc(52px + env(safe-area-inset-top,0px));padding:5px 12px}
-    .objective .task{font-size:14.5px}
-    .joy{width:98px;height:98px;left:12px}
-    .joyKnob{width:44px;height:44px}
-    #btnInteract{min-width:138px;min-height:56px;font-size:16px;padding:7px 12px}
-    #btnSemboyan,#btnKaret{min-width:124px;min-height:46px;font-size:14.5px;padding:6px 10px}
-    .actions{gap:7px}
-    .banner{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px}
-    .toast{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .keyhint{display:none}
+    .hud .val{font-size:18px}.hud .ka .val{font-size:16.5px}
+    .hud .cell{padding:3px 9px 4px}
+    .hudbtn{min-height:32px;padding:0 10px;font-size:12.5px}
+    .objective{top:calc(44px + env(safe-area-inset-top,0px));padding:6px 14px 8px;width:min(560px,62vw)}
+    .objective .task{font-size:27px}
+    .objective .hint{font-size:13px}
+    .objective .dots span{width:18px;height:18px;font-size:10.5px;line-height:15px}
+    .objective .arrow{width:26px;height:26px;font-size:16px}
+    .joy{width:100px;height:100px;left:12px}
+    .joyKnob{width:46px;height:46px}
+    #btnAction{width:186px;min-height:76px;font-size:25px;padding:8px 12px}
+    .banner{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px}
+    .toast{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .card{padding:13px 16px 11px;max-width:620px}
     .card h1{font-size:29px}.card h2{font-size:27px}
     .card p{font-size:13.5px;margin:4px 0}
     .sched{margin:6px 0}.sched li{padding:4px 2px;font-size:14px}
-    .controls-list{grid-template-columns:auto 1fr auto 1fr;font-size:13px;margin:6px 0;gap:3px 10px}
     .bigbtn{padding:10px;margin-top:8px;font-size:19px;min-height:46px}
     .scorebig{font-size:56px}
     .cats{margin:7px 0}.cats li{padding:4px 2px;font-size:14px}
   }
-  @media(prefers-reduced-motion:reduce){.toast{transition:none}.crosshair{transition:none}.rotate .phone{animation:none;transform:rotate(90deg)}}
+  @media(max-width:700px){
+    .hud .ka{display:none}
+    .objective{width:94vw}
+  }
+  @media(prefers-reduced-motion:reduce){.toast{transition:none}.rotate .phone{animation:none;transform:rotate(90deg)}
+    #btnAction.ready,#btnAction.shake{animation:none}.objective .arrow i{transition:none}}
 </style>
 </head>
 <body>
@@ -192,31 +184,34 @@
   <canvas id="game" aria-label="Simulasi 3D penjaga perlintasan kereta, pandangan orang pertama"></canvas>
 
   <div class="hud" aria-label="Status dinas">
-    <div class="cell"><div class="lab">Jam</div><div class="val" id="hudClock">07.08</div></div>
-    <div class="cell grow"><div class="lab">KA</div><div class="val" id="hudNext">—</div></div>
-    <div class="cell"><div class="lab">Nilai</div><div class="val" id="hudScore">0</div></div>
-    <button class="hudbtn" id="btnSchedule" type="button" aria-label="Jadwal">☰</button>
-    <button class="hudbtn" id="btnSound" type="button" aria-pressed="true" aria-label="Suara">♪</button>
-    <button class="hudbtn" id="btnPause" type="button" disabled aria-label="Jeda">❚❚</button>
+    <div class="hud-left">
+      <div class="cell"><span class="lab">Jam</span><span class="val" id="hudClock">07.08</span></div>
+      <div class="cell ka"><span class="lab">KA</span><span class="val" id="hudNext">—</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="cell"><span class="lab">Nilai</span><span class="val" id="hudScore">0</span></div>
+      <button class="hudbtn" id="btnSchedule" type="button" aria-label="Jadwal">☰</button>
+      <button class="hudbtn" id="btnSound" type="button" aria-pressed="true" aria-label="Suara">♪</button>
+      <button class="hudbtn" id="btnPause" type="button" disabled aria-label="Jeda">❚❚</button>
+    </div>
   </div>
 
   <div class="objective" id="objective" hidden>
-    <div class="step" id="objStep">Tugas</div>
+    <div class="obj-top">
+      <span class="step" id="objStep">Langkah</span>
+      <span class="dots" id="objDots" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span>
+    </div>
     <div class="task" id="objTask">—</div>
+    <div class="hint"><span class="arrow" id="objArrow" hidden><i id="objArrowI">↑</i></span><span id="objHint"></span></div>
   </div>
   <div class="banner" id="banner" hidden></div>
   <div class="toast" id="toast"></div>
-  <div class="crosshair" id="crosshair" hidden></div>
-  <div class="targetlabel" id="targetLabel" hidden></div>
   <div class="err" id="errOverlay" hidden></div>
 
   <div class="joy" id="joy" aria-label="Joystick untuk berjalan"><div class="joyKnob" id="joyKnob"></div></div>
   <div class="actions">
-    <button class="actbtn" id="btnInteract" type="button" hidden>Pakai<small>E / ketuk</small></button>
-    <button class="actbtn" id="btnSemboyan" type="button">Semboyan · Q</button>
-    <button class="actbtn" id="btnKaret" type="button">Karet · K</button>
+    <button id="btnAction" type="button" hidden>Tunggu<small>—</small></button>
   </div>
-  <div class="keyhint">WASD · E pakai · Q semboyan · K karet · Tab jadwal</div>
 
   <div class="rotate" id="rotateOverlay" role="alert">
     <div>
@@ -234,8 +229,8 @@
         <li><span><span class="tm">07.28</span> KA Jarak Jauh</span><span class="st wait">←</span></li>
         <li><span><span class="tm">07.42</span> KA Peti Kemas</span><span class="st wait">→</span></li>
       </ul>
-      <p class="flow">Telepon → SIRINE → TUTUP → Awasi + Semboyan → BUKA → Catat</p>
-      <p class="keys">Joystick / WASD jalan · Seret menengok · <b>E</b> pakai · <b>Q</b> semboyan · <b>K</b> karet gelang · <b>Tab</b> jadwal</p>
+      <p class="flow">Ikuti 1 langkah di atas layar.<br>Tombol besar kanan bawah selalu tombol yang benar.</p>
+      <p class="keys">Joystick kiri untuk jalan · Seret layar untuk menengok</p>
       <button class="bigbtn" id="btnStart" type="button">Mulai Dinas</button>
     </div>
   </div>
@@ -311,7 +306,7 @@ function newGame(){
     barrierLift:[0,0], /* angkatan palang oleh penerobos: [utara, selatan] */
     sirene:false, sireneSince:0,
     flagWave:0, flagColor:"green",
-    pjlX:624, pjlY:660, yaw:1.08, pitch:-0.03, walkPhase:0, speedNow:0, warnedTrackFor:-1,
+    pjlX:612, pjlY:652, yaw:1.85, pitch:-0.03, walkPhase:0, speedNow:0, warnedTrackFor:-1,
     vehicles:[], spawnTimer:0.4, trains:trains,
     activeTrain:null, cycleTrain:null, nextIdx:0,
     karetCd:0, semboyanCd:0, flowPenaltyAcc:0, crashInfo:null,
@@ -347,6 +342,8 @@ function sndPhoneRing(){ tone(1245,0.14,"square",0.05); tone(1245,0.14,"square",
 function sndHT(){ tone(1568,0.09,"square",0.05); tone(1175,0.12,"square",0.05,0.12); }
 function sndSnap(){ tone(1800,0.07,"square",0.07,0,700); tone(240,0.1,"triangle",0.09,0.02); }
 function sndStamp(){ tone(140,0.16,"square",0.12); tone(90,0.22,"triangle",0.14,0.02); }
+function sndStep(){ tone(880,0.14,"sine",0.09); tone(1318,0.22,"sine",0.09,0.11); }
+function sndWarn(){ tone(196,0.18,"square",0.07); tone(196,0.18,"square",0.07,0.22); }
 function sireneSound(on){
   if(!soundOn) on=false;
   if(on&&!sireneNodes){
@@ -528,6 +525,8 @@ function startRinging(tr){
 }
 function answerPhone(){
   var tr=G.cycleTrain;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="phone"||!_o.ready){ warnWrong(_o,"Belum waktunya angkat telepon — ikuti langkah di atas"); return; }
   if(!tr||tr.state==="done"||tr.phoneAnswered){
     toast(tr?("PPKA: belum ada KA baru. Jadwal berikutnya lihat Tab."):"PPKA: jalur kosong, tetap waspada.","");
     return;
@@ -641,6 +640,7 @@ function scoreClosure(tr){
 function crash(tr,v){
   G.phase="crashed"; G.shake=16; sndCrash(); sireneSound(false);
   G.crashInfo={train:tr,veh:v};
+  $("objective").hidden=true; $("btnAction").hidden=true;
   banner("<b>TABRAKAN!</b> "+tr.no+" menghantam "+v.kind+" di perlintasan.",true,99);
   log("TABRAKAN "+tr.no+" dengan "+v.kind+"!");
   setTimeout(function(){
@@ -658,33 +658,81 @@ function spawnReckless(){
   v.recklessPhase="approach"; v.liftTimer=0;
   return true;
 }
-/* langkah tugas saat ini untuk petunjuk di layar */
+/* ===== Alur linear per KA: 1 telepon, 2 sirine, 3 tutup, 4 awasi+semboyan,
+   5 buka, 6 catat. Satu langkah saja setiap saat; tidak bisa dilompati. ===== */
+var TARGET_POS={
+  phone:{x:559,y:694,label:"telepon merah"},
+  panel:{x:556,y:660,label:"panel"},
+  book:{x:561,y:685,label:"buku dinas"},
+  watch:{x:502,y:592,label:"lingkaran kuning"}
+};
+function distTo(p){ return Math.hypot(G.pjlX-p.x,G.pjlY-p.y); }
+function etaHint(tr){
+  return (!tr.entered&&tr.tArrive<20)?"KA tiba "+Math.ceil(Math.max(0,tr.tArrive))+" dtk · ":"";
+}
 function currentObjective(){
   if(!G||G.phase!=="playing") return null;
   var tr=G.cycleTrain;
   if(!tr){
     var nx=G.trains[G.nextIdx];
-    if(!nx) return {step:"Selesai",task:"Semua KA sudah dilayani",danger:false,target:null};
-    return {step:fmtClock(nx.time)+" "+nx.name,task:"Tunggu telepon PPKA",danger:false,target:"phone"};
+    if(!nx) return {step:6,task:"Semua KA selesai",hint:"",action:"wait",btn:"Selesai",ready:false,target:null,kind:"green"};
+    return {step:0,task:"Tunggu telepon berdering",
+      hint:"KA berikutnya "+fmtClock(nx.time)+" "+nx.name+" — tetap di dalam pos",
+      action:"wait",btn:"Tunggu telepon",ready:false,target:"phone",needMove:false,kind:"amber"};
   }
-  var danger=false, task, target;
-  if(!tr.phoneAnswered&&!tr.phoneMissed){ task="Angkat telepon"; target="phone"; }
-  else if(!tr.sireneDone){ task="Tekan SIRINE"; target="panel"; }
-  else if(G.barrierState!=="closed"&&!tr.entered){ task="Tekan TUTUP"; target="panel"; }
-  else if(!tr.tailClear){
+  var urgent=!tr.entered&&tr.tArrive<11, eta=etaHint(tr), near;
+  if(!tr.phoneAnswered&&!tr.phoneMissed){
+    near=distTo(TARGET_POS.phone)<=90;
+    return {step:1,task:"Angkat telepon",hint:eta+(near?"Tekan tombol besar di kanan bawah":"Jalan ke telepon merah, ikuti panah"),
+      action:"phone",btn:near?"Angkat telepon":"Ke telepon dulu",ready:near,target:"phone",needMove:!near,danger:urgent,kind:"red"};
+  }
+  if(!tr.sireneDone){
+    near=distTo(TARGET_POS.panel)<=90;
+    return {step:2,task:"Tekan SIRINE",hint:eta+(near?"Tombol biru di panel menyala — tekan tombol besar":"Jalan ke panel, ikuti panah"),
+      action:"sirene",btn:near?"Sirine":"Ke panel dulu",ready:near,target:"panel",needMove:!near,danger:urgent,kind:"blue"};
+  }
+  if(!tr.tailClear&&!tr.entered&&G.barrierState!=="closed"){
+    if(G.barrierState==="closing")
+      return {step:3,task:"Palang sedang turun…",hint:eta+"Tunggu sampai tertutup penuh",
+        action:"closing",btn:"Palang turun…",ready:false,target:"panel",needMove:false,danger:urgent,kind:"red"};
+    near=distTo(TARGET_POS.panel)<=90;
+    return {step:3,task:"Tekan TUTUP",hint:eta+(near?"Tombol merah di panel menyala — tekan tombol besar":"Jalan ke panel, ikuti panah"),
+      action:"tutup",btn:near?"Tutup palang":"Ke panel dulu",ready:near,target:"panel",needMove:!near,danger:urgent,kind:"red"};
+  }
+  if(!tr.tailClear){
     var rv=recklessActive();
-    if(rv&&(rv.recklessPhase==="lift"||rv.recklessPhase==="cross")){
-      task="Motor menerobos! Karet (K)"; danger=true; target="reckless";
-    }else if(insidePos()){
-      task="Keluar pos · awasi KA"; target="watch";
-    }else{
-      task="Awasi KA · Semboyan (Q)"; target="watch";
+    if(rv&&(rv.recklessPhase==="lift"||rv.recklessPhase==="cross"))
+      return {step:4,task:"Motor menerobos!",hint:"Tekan tombol besar KARET GELANG sekarang",
+        action:"karet",btn:"Karet gelang",ready:true,target:"reckless",needMove:false,danger:true,kind:"orange"};
+    var atWatch=!insidePos()&&distTo(TARGET_POS.watch)<=78;
+    if(!atWatch)
+      return {step:4,task:"Keluar pos, awasi kereta",
+        hint:insidePos()?"Jalan pakai joystick, ikuti panah ke lingkaran kuning":"Jalan ke lingkaran kuning di samping perlintasan",
+        action:"watch",btn:"Ke lingkaran kuning",ready:false,target:"watch",needMove:true,danger:false,kind:"green"};
+    if(!tr.semboyanGiven||tr.state==="stopped"||tr.state==="braking"){
+      var red=!crossingClear()||!!recklessInZone()||(tr.state!=="stopped"&&G.barrier<0.9);
+      return {step:4,task:red?"Beri semboyan MERAH":"Beri semboyan HIJAU",
+        hint:red?"Ada bahaya di rel — hentikan kereta":"Perlintasan aman — tekan tombol besar di kanan bawah",
+        action:"semboyan",btn:red?"Semboyan merah":"Semboyan hijau",ready:true,target:"watch",needMove:false,danger:red,kind:red?"red":"green"};
     }
+    return {step:4,task:"Awasi kereta lewat",
+      hint:tr.entered?"Tunggu Semboyan 21 di ekor kereta":"Kereta mendekat — tetap di titik aman ini",
+      action:"awasi",btn:"Awasi kereta…",ready:false,target:null,needMove:false,danger:false,kind:"green"};
   }
-  else if(G.barrierState!=="open"){ task="Tekan BUKA"; target="panel"; }
-  else if(!tr.logged){ task="Catat buku dinas"; target="book"; }
-  else { task="Beres"; target="phone"; }
-  return {step:tr.no+" · "+tr.name,task:task,danger:danger,target:target};
+  if(G.barrierState!=="open"){
+    if(G.barrierState==="opening")
+      return {step:5,task:"Palang sedang naik…",hint:"Tunggu sampai terbuka penuh",
+        action:"opening",btn:"Palang naik…",ready:false,target:"panel",needMove:false,kind:"green"};
+    near=distTo(TARGET_POS.panel)<=78;
+    return {step:5,task:"Tekan BUKA",hint:near?"Jalur kosong — tombol hijau di panel menyala":"Masuk pos lagi, jalan ke panel",
+      action:"buka",btn:near?"Buka palang":"Ke panel dulu",ready:near,target:"panel",needMove:!near,kind:"green"};
+  }
+  if(!tr.logged){
+    near=distTo(TARGET_POS.book)<=90;
+    return {step:6,task:"Catat buku dinas",hint:near?"Tekan tombol besar CATAT":"Jalan ke buku di meja pos, ikuti panah",
+      action:"book",btn:near?"Catat":"Ke buku dulu",ready:near,target:"book",needMove:!near,kind:"amber"};
+  }
+  return {step:6,task:"Beres!",hint:"",action:"wait",btn:"Beres",ready:false,target:null,kind:"green"};
 }
 function recklessActive(){
   if(!G) return null;
@@ -701,6 +749,7 @@ function resolveCycleIfDone(){
   if((opened&&tr.logged)||G.t>tr.resolveBy){
     if(!opened) log("Palang terlambat dibuka setelah "+tr.no+".");
     if(!tr.logged) log("Buku dinas tidak dicatat untuk "+tr.no+".");
+    if(G.sirene){ G.sirene=false; sireneSound(false); }
     G.cycleTrain=null;
     G.nextIdx++;
     if(G.nextIdx>=G.trains.length&&G.phase==="playing"){
@@ -804,6 +853,8 @@ function initJoystick(){
 /* ============ Aksi panel & semboyan & karet gelang ============ */
 function actSireneBtn(){
   if(!G||G.phase!=="playing"||G.paused) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="sirene"||!_o.ready){ warnWrong(_o,"Belum waktunya SIRINE — ikuti langkah di atas"); return; }
   audio();
   G.sirene=!G.sirene;
   sireneSound(G.sirene);
@@ -830,6 +881,8 @@ function actSireneBtn(){
 }
 function actTutup(){
   if(!G||G.phase!=="playing"||G.paused) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="tutup"||!_o.ready){ warnWrong(_o,"Belum waktunya TUTUP — ikuti langkah di atas"); return; }
   audio(); sndClank();
   if(G.barrierState==="closed"){ toast("Palang sudah tertutup",""); return; }
   G.barrierState="closing";
@@ -850,6 +903,8 @@ function actStop(){
 }
 function actBuka(){
   if(!G||G.phase!=="playing"||G.paused) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="buka"||!_o.ready){ warnWrong(_o,"Belum waktunya BUKA — ikuti langkah di atas"); return; }
   audio(); sndClank();
   if(G.barrierState==="open"){ toast("Palang sudah terbuka",""); return; }
   G.barrierState="opening";
@@ -876,10 +931,13 @@ function actBuka(){
 }
 function actBook(){
   if(!G||G.phase!=="playing"||G.paused) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="book"||!_o.ready){ warnWrong(_o,"Belum waktunya mencatat — ikuti langkah di atas"); return; }
   audio();
   var tr=G.cycleTrain;
   if(tr&&tr.tailClear&&!tr.logged){
     tr.logged=true;
+    if(G.sirene){ G.sirene=false; sireneSound(false); }
     sndStamp();
     addScore(6,"Buku dinas dicatat: "+tr.no+" lewat "+fmtClock(G.clockMin));
     log("Buku dinas: "+tr.no+" "+tr.name+" melintas aman, palang dibuka.");
@@ -893,6 +951,8 @@ function actBook(){
 }
 function actSemboyan(){
   if(!G||G.phase!=="playing"||G.paused||G.semboyanCd>0) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="semboyan"||!_o.ready){ warnWrong(_o,"Belum waktunya semboyan — ikuti langkah di atas"); return; }
   audio(); G.semboyanCd=0.9;
   var tr=G.activeTrain;
   var danger=!crossingClear()||!!recklessInZone()||(tr&&!tr.entered&&G.barrier<0.9&&tr.tArrive<12);
@@ -948,6 +1008,8 @@ function recklessInZone(){
 }
 function actKaret(){
   if(!G||G.phase!=="playing"||G.paused||G.karetCd>0) return;
+  var _o=currentObjective();
+  if(!_o||_o.action!=="karet"||!_o.ready){ warnWrong(_o,"Belum ada penerobos — ikuti langkah di atas"); return; }
   audio(); G.karetCd=0.85;
   sndSnap();
   fireKaret(); /* visual + uji kena penerobos */
@@ -956,6 +1018,11 @@ function actKaret(){
 function interact(action){
   if(!G||G.phase!=="playing"||G.paused) return;
   audio();
+  var flow=["phone","sirene","tutup","buka","book"];
+  if(flow.indexOf(action)>=0){
+    var o=currentObjective();
+    if(!o||o.action!==action||!o.ready){ warnWrong(o); return; }
+  }
   if(action==="phone") answerPhone();
   else if(action==="sirene") actSireneBtn();
   else if(action==="tutup") actTutup();
@@ -1038,15 +1105,91 @@ function update(dt){
 
   refreshObjective();
 }
-function refreshObjective(){
+var prevStepVal=null, lastObjKey="", objFlashTimer=null;
+function warnWrong(o,msg){
+  sndWarn();
+  var btn=$("btnAction");
+  if(btn){ btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); }
+  if(msg){ toast(msg,"minus"); return; }
+  if(!o) return;
+  if(o.needMove&&o.target&&TARGET_POS[o.target])
+    toast("Belum bisa — jalan ke "+TARGET_POS[o.target].label+" dulu, ikuti panah","minus");
+  else if(o.action==="wait") toast("Tunggu telepon berdering dulu","minus");
+  else if(o.action==="closing"||o.action==="opening") toast("Tunggu palang selesai bergerak","minus");
+  else if(o.action==="awasi") toast("Awasi dulu sampai kereta habis lewat","minus");
+  else toast("Ikuti langkah di atas layar","minus");
+}
+function pressAction(){
+  if(!G||G.phase!=="playing") return;
+  audio();
+  if(G.paused){ toast("Sedang jeda — tekan ▶ untuk lanjut","minus"); return; }
   var o=currentObjective();
-  var el=$("objective");
-  if(!o){ el.hidden=true; return; }
+  if(!o) return;
+  if(!o.ready){ warnWrong(o); return; }
+  if(o.action==="phone") answerPhone();
+  else if(o.action==="sirene") actSireneBtn();
+  else if(o.action==="tutup") actTutup();
+  else if(o.action==="semboyan") actSemboyan();
+  else if(o.action==="karet") actKaret();
+  else if(o.action==="buka") actBuka();
+  else if(o.action==="book") actBook();
+  refreshObjective(); refreshHUD();
+}
+function refreshObjective(){
+  var el=$("objective"), btn=$("btnAction");
+  var o=(G&&G.phase==="playing")?currentObjective():null;
+  if(!o){
+    el.hidden=true; if(btn) btn.hidden=true;
+    prevStepVal=null; lastObjKey="";
+    if(G){ G.objectiveTarget=null; G.objectiveAction=null; }
+    return;
+  }
   el.hidden=false;
-  $("objStep").textContent=o.step;
-  $("objTask").textContent=o.task;
-  el.className="objective"+(o.danger?" danger":"");
+  /* umpan balik langkah benar: bunyi + kilatan hijau saat langkah naik */
+  var val=G.nextIdx*10+o.step;
+  if(prevStepVal!==null&&val>prevStepVal&&!(prevStepVal%10===0&&o.step===1)){
+    sndStep();
+    el.classList.add("flash");
+    clearTimeout(objFlashTimer);
+    objFlashTimer=setTimeout(function(){ el.classList.remove("flash"); },650);
+  }
+  prevStepVal=val;
+  var tr=G.cycleTrain;
+  var key=[o.step,o.task,o.hint,o.btn,o.ready,o.danger,tr?tr.no:""].join("|");
+  if(key!==lastObjKey){
+    lastObjKey=key;
+    $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+" dari 6"+(tr?" · "+tr.no:"");
+    $("objTask").textContent=o.task;
+    $("objHint").textContent=o.hint;
+    el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"");
+    var dots=$("objDots").children;
+    for(var i=0;i<dots.length;i++){
+      dots[i].className=i<o.step-1?"done":(i===o.step-1?"now":"");
+      dots[i].textContent=i<o.step-1?"✓":String(i+1);
+    }
+    if(btn){
+      btn.hidden=false;
+      btn.className="kind-"+(o.kind||"amber")+(o.ready?" ready":" dim");
+      btn.innerHTML=o.btn+"<small>"+(o.ready?"Tekan tombol ini":(o.needMove?"Ikuti panah dulu":"Tunggu…"))+"</small>";
+      btn.setAttribute("aria-disabled",o.ready?"false":"true");
+    }
+  }
+  /* panah penunjuk arah + jarak ke objek langkah ini */
+  var arrow=$("objArrow");
+  if(o.needMove&&o.target&&TARGET_POS[o.target]){
+    var tp=TARGET_POS[o.target];
+    var dx=tp.x-G.pjlX, dy=tp.y-G.pjlY;
+    var fx=-Math.sin(G.yaw), fy=-Math.cos(G.yaw);
+    var rx=Math.cos(G.yaw), ry=-Math.sin(G.yaw);
+    var rel=Math.atan2(dx*rx+dy*ry,dx*fx+dy*fy);
+    arrow.hidden=false;
+    $("objArrowI").style.transform="rotate("+rel+"rad)";
+    var distTxt=" · "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
+    if($("objHint").textContent.indexOf(" m")<0) $("objHint").textContent=o.hint+distTxt;
+    else $("objHint").textContent=o.hint+distTxt;
+  }else arrow.hidden=true;
   G.objective=o.task; G.objectiveTarget=o.target;
+  G.objectiveAction=o.action; G.objectiveDanger=!!o.danger; G.objectiveNeedMove=!!o.needMove;
 }
 /* ============ Adegan 3D (Three.js, low-poly orisinal) ============ */
 /* Pemetaan koordinat logika 2D -> dunia 3D:
@@ -1058,9 +1201,9 @@ function mZ(y){return (y-450)/10;}
 var renderer=null, scene=null, camera=null, sunLight=null, hemiLight=null;
 var barrierPivots=[], signLamps=[];
 var interactables=[], phoneMesh=null, phoneGlow=null, bookStampMesh=null;
-var panelLamps={}, panelBtnMats={}, markerSprite=null, markerRing=null;
+var panelLamps={}, panelBtnMats={}, markerSprite=null, markerRing=null, markerBeam=null, markerCone=null, bookGlow=null;
 var handsGroup=null, handFlag=null, handFlagMat=null, handBand=null, karetProj=null;
-var currentTarget=null;
+var currentTarget=null; /* tidak dipakai lagi: tanpa membidik */
 var vehGroup=null, trainGroup=null, builtTrain=null, trainParts=null;
 var vehMeshes=[]; // {v, mesh}
 var nightLampLights=[], windowMats=[], cloudGroup=null, smokeGroup=null;
@@ -1502,6 +1645,7 @@ function buildPosInterior(){
   bookStampMesh.rotation.x=-Math.PI/2; bookStampMesh.visible=false; bookStampMesh.material.transparent=true;
   cyl3(book,0.05,0.05,0.85,0.95,0.14,0.3,0x22577a,{rz:Math.PI/2.3,shadow:false}); /* pulpen */
   hitBox(g,1.9,1.6,1.7,20.05,3.0,23.45,"book","Catat buku dinas");
+  bookGlow=glowSprite(0xffd60a,2.6); bookGlow.position.set(20.05,3.7,23.45); bookGlow.visible=false; g.add(bookGlow);
 
   /* ---- jadwal kertas di dinding ---- */
   function jadwalPaper(x,y,z,ry){
@@ -1608,10 +1752,16 @@ function buildPosInterior(){
   box3(g,0.22,0.85,1.0,14.4,0.42,17.6,0x5d4028,{shadow:false});
   box3(g,0.22,0.85,1.0,17.2,0.42,17.6,0x5d4028,{shadow:false});
 
-  /* penanda target tugas */
+  /* penanda target tugas: tiang cahaya tembus dinding + panah melayang + cincin */
   markerSprite=glowSprite(0xffd60a,3.2); markerSprite.visible=false; scene.add(markerSprite);
+  markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.55,15,14,1,true),
+    new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:0.32,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+  markerBeam.renderOrder=998; markerBeam.visible=false; scene.add(markerBeam);
+  markerCone=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.7,4),
+    new THREE.MeshBasicMaterial({color:0xffd60a,depthTest:false,transparent:true,opacity:0.95}));
+  markerCone.rotation.x=Math.PI; markerCone.renderOrder=999; markerCone.visible=false; scene.add(markerCone);
   markerRing=new THREE.Mesh(new THREE.RingGeometry(1.5,1.85,40),
-    new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}));
   markerRing.rotation.x=-Math.PI/2; markerRing.visible=false; scene.add(markerRing);
 }
 
@@ -1658,10 +1808,7 @@ function fireKaret(){
   var hit=false, to=null;
   if(rv){
     var center=new THREE.Vector3(mX(rv.x),2.1,mZ(rv.y));
-    var toVeh=center.clone().sub(camera.position);
-    var dist=toVeh.length();
-    var cos=dir.dot(toVeh.clone().normalize());
-    if(dist<80&&cos>0.986){ hit=true; to=center; }
+    hit=true; to=center; /* jepretan selalu diarahkan ke motor penerobos */
   }
   if(!to) to=camera.position.clone().add(dir.multiplyScalar(46));
   karetAnim={t:0,dur:hit?0.32:0.5,from:from,to:to,hitVeh:hit?rv:null,done:false};
@@ -1953,16 +2100,23 @@ function syncScene(dt,nowMs){
   setLamp("tertutup",barrier>0.95,0xffb627);
   setLamp("kaBarat",kaActive&&tr.dir>0&&blink,0xff2233);
   setLamp("kaTimur",kaActive&&tr.dir<0&&blink,0xff2233);
-  if(panelBtnMats.sirene) panelBtnMats.sirene.emissiveIntensity=sirene?(blink?1.6:0.5):0.35;
-  if(panelBtnMats.tutup) panelBtnMats.tutup.emissiveIntensity=G&&G.barrierState==="closing"?(blink?1.6:0.5):0.35;
-  if(panelBtnMats.buka) panelBtnMats.buka.emissiveIntensity=G&&G.barrierState==="opening"?(blink?1.6:0.5):0.35;
+  var stepAction=G?G.objectiveAction:null;
+  function btnGlow(name,active){
+    if(!panelBtnMats[name]) return;
+    panelBtnMats[name].emissiveIntensity=stepAction===name?(blink?2.3:1.1):(active?0.7:0.05);
+  }
+  btnGlow("sirene",sirene);
+  btnGlow("tutup",G&&G.barrierState==="closing");
+  btnGlow("stop",false);
+  btnGlow("buka",G&&G.barrierState==="opening");
   /* telepon berdering: bergetar + menyala */
   var ringing=tr&&tr.state==="ringing";
   if(phoneMesh){
     phoneMesh.position.y=2.47+(ringing&&!reducedMotion?Math.abs(Math.sin(nowMs/45))*0.05:0);
     phoneMesh.rotation.y=0.5+(ringing&&!reducedMotion?Math.sin(nowMs/45)*0.06:0);
   }
-  if(phoneGlow) phoneGlow.visible=!!ringing&&blink;
+  if(phoneGlow) phoneGlow.visible=!!(G&&G.objectiveAction==="phone")&&blink;
+  if(bookGlow) bookGlow.visible=!!(G&&G.objectiveAction==="book")&&blink;
   /* penanda target tugas */
   var target=G?G.objectiveTarget:null;
   var mpos=target?MARKER_POS[target]:null;
@@ -1971,17 +2125,39 @@ function syncScene(dt,nowMs){
     mpos=rv?[mX(rv.x),4.6,mZ(rv.y)]:null;
   }
   var showMarker=!!(G&&G.phase==="playing"&&mpos);
+  var mcol=G&&G.objectiveDanger?0xff4455:0xffd60a;
   if(markerSprite){
     markerSprite.visible=showMarker;
     if(showMarker){
+      markerSprite.material.color.setHex(mcol);
       markerSprite.position.set(mpos[0],mpos[1]+Math.sin(nowMs/300)*0.22,mpos[2]);
       var ms=2.7+Math.sin(nowMs/300)*0.5;
       markerSprite.scale.set(ms,ms,1);
     }
   }
+  if(markerBeam){
+    markerBeam.visible=showMarker&&G.objectiveAction!=="semboyan";
+    if(markerBeam.visible){
+      markerBeam.material.color.setHex(mcol);
+      markerBeam.position.set(mpos[0],7.5,mpos[2]);
+    }
+  }
+  if(markerCone){
+    markerCone.visible=showMarker&&G.objectiveAction!=="semboyan";
+    if(markerCone.visible){
+      markerCone.material.color.setHex(mcol);
+      markerCone.position.set(mpos[0],mpos[1]+1.9+(reducedMotion?0:Math.sin(nowMs/260)*0.35),mpos[2]);
+      markerCone.rotation.y=nowMs/700;
+    }
+  }
   if(markerRing){
-    markerRing.visible=showMarker&&target==="watch";
-    if(markerRing.visible) markerRing.position.set(mpos[0],0.22,mpos[2]);
+    markerRing.visible=showMarker&&(target==="watch"||target==="reckless");
+    if(markerRing.visible){
+      markerRing.material.color.setHex(mcol);
+      markerRing.position.set(mpos[0],0.22,mpos[2]);
+      var rs=1+(reducedMotion?0:Math.sin(nowMs/300)*0.08);
+      markerRing.scale.set(rs,rs,1);
+    }
   }
   /* kendaraan */
   var alive=G?G.vehicles:[];
@@ -2048,7 +2224,7 @@ function syncScene(dt,nowMs){
     });
   }
   /* kamera orang pertama */
-  var px=G?G.pjlX:624, py=G?G.pjlY:660;
+  var px=G?G.pjlX:612, py=G?G.pjlY:652;
   var bob=G&&G.speedNow>8&&!reducedMotion?Math.sin(G.walkPhase*2)*0.09:0;
   var shake=G&&G.shake>0&&!reducedMotion?G.shake/60:0;
   camera.position.set(
@@ -2057,7 +2233,7 @@ function syncScene(dt,nowMs){
     mZ(py)
   );
   camera.rotation.order="YXZ";
-  camera.rotation.y=G?G.yaw:1.08;
+  camera.rotation.y=G?G.yaw:1.85;
   camera.rotation.x=G?G.pitch:-0.04;
   camera.rotation.z=0;
   /* tangan: ayunan jalan, bendera terangkat saat semboyan, karet kembali */
@@ -2096,39 +2272,7 @@ function syncScene(dt,nowMs){
       karetAnim=null;
     }
   }
-  updateCrosshair();
 }
-function updateCrosshair(){
-  var ch=$("crosshair"), lab=$("targetLabel"), btn=$("btnInteract");
-  if(!G||G.phase!=="playing"||G.paused||!raycaster){
-    currentTarget=null;
-    if(ch) ch.hidden=true;
-    if(lab) lab.hidden=true;
-    if(btn) btn.hidden=true;
-    return;
-  }
-  raycaster.setFromCamera({x:0,y:0},camera);
-  raycaster.far=6.4;
-  var hits=raycaster.intersectObjects(interactables,true);
-  var found=null;
-  for(var i=0;i<hits.length;i++){
-    if(hits[i].object.userData.interact){ found=hits[i].object.userData.interact; break; }
-  }
-  var changed=!currentTarget||!found||currentTarget.action!==found.action||currentTarget.label!==found.label;
-  currentTarget=found;
-  ch.hidden=false;
-  ch.className="crosshair"+(found?" hot":"");
-  if(changed){
-    if(found){
-      lab.textContent=found.label; lab.hidden=false;
-      btn.innerHTML=found.label+"<small>E / ketuk</small>";
-      btn.hidden=false;
-    }else{
-      lab.hidden=true; btn.hidden=true;
-    }
-  }
-}
-
 /* ============ Inisialisasi renderer + menengok ============ */
 function init3D(){
   var cv=$("game");
@@ -2184,9 +2328,7 @@ function init3D(){
   });
   function endDrag(e){
     if(!drag||e.pointerId!==drag.id) return;
-    var wasTap=drag.moved<9;
-    drag=null;
-    if(wasTap&&currentTarget) interact(currentTarget.action);
+    drag=null; /* seret = menengok saja; aksi lewat tombol besar */
   }
   cv.addEventListener("pointerup",endDrag);
   cv.addEventListener("pointercancel",function(){ drag=null; });
@@ -2294,6 +2436,8 @@ function startShift(){
   if(bookStampMesh) bookStampMesh.visible=false;
   $("menuOverlay").hidden=true; $("endOverlay").hidden=true; $("scheduleOverlay").hidden=true;
   $("logList").innerHTML="";
+  prevStepVal=null; lastObjKey="";
+  $("banner").hidden=true; $("toast").className="toast";
   log("Serah terima dinas pagi JPL 147. Inventaris: HT, bendera merah & hijau, lentera, karet gelang — lengkap.");
   banner("<b>Dinas pagi</b> · KA pertama "+fmtClock(SCHEDULE[0].time),false,5);
   refreshObjective(); refreshHUD();
@@ -2339,7 +2483,7 @@ function endShift(won,reason){
     n.textContent=r[1]+" / 3";
     li.appendChild(left); li.appendChild(n); ul.appendChild(li);
   });
-  $("objective").hidden=true;
+  refreshObjective();
   $("endOverlay").hidden=false;
   refreshHUD();
 }
@@ -2349,13 +2493,9 @@ $("btnStart").addEventListener("click",startShift);
 $("btnAgain").addEventListener("click",startShift);
 $("btnMenu").addEventListener("click",function(){
   $("endOverlay").hidden=true; $("menuOverlay").hidden=false; G=null;
-  $("objective").hidden=true;
+  refreshObjective();
 });
-$("btnInteract").addEventListener("click",function(){
-  if(currentTarget) interact(currentTarget.action);
-});
-$("btnSemboyan").addEventListener("click",actSemboyan);
-$("btnKaret").addEventListener("click",actKaret);
+$("btnAction").addEventListener("click",pressAction);
 $("btnSchedule").addEventListener("click",function(){
   if($("scheduleOverlay").hidden) openSchedule(); else closeSchedule();
 });
@@ -2385,7 +2525,7 @@ document.addEventListener("keydown",function(e){
   keysDown[k]=true;
   if(e.repeat) return;
   if(!G||G.phase!=="playing") return;
-  if(k==="e"&&currentTarget) interact(currentTarget.action);
+  if(k==="e"||k===" ") pressAction();
   else if(k==="q") actSemboyan();
   else if(k==="k") actKaret();
 });
@@ -2421,7 +2561,8 @@ requestAnimationFrame(loop);
 window.__pjl={
   state:function(){return G;},
   start:startShift, interact:interact, semboyan:actSemboyan, karet:actKaret,
-  target:function(){return currentTarget;},
+  target:function(){return currentObjective();},
+  press:pressAction,
   step:function(seconds){
     var n=Math.round(seconds/0.05);
     for(var i=0;i<n;i++){
