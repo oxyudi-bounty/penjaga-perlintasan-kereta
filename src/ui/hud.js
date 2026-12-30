@@ -8,8 +8,19 @@ export function finalScore(){
   if(!S.G) return 0;
   return Math.max(0,Math.min(100,Math.round(S.G.score)));
 }
-export function refreshHUD(){
+export function refreshPaused(){
   if(!S.G) return;
+  var was=S.G.paused;
+  S.G.paused=!!(S.G.pausedManual||S.G.pausedBySchedule||S.G.pausedByRotate);
+  if(S.G.paused&&!was) sireneSound(false);
+  else if(!S.G.paused&&was&&S.G.sirene) sireneSound(true);
+}
+export function refreshHUD(){
+  if(!S.G){
+    $("hudClock").textContent="07.00"; $("hudScore").textContent="0";
+    $("hudNext").textContent="—"; $("btnPause").disabled=true;
+    return;
+  }
   $("hudClock").textContent=fmtClock(S.G.clockMin);
   $("hudScore").textContent=finalScore();
   var tr=S.G.cycleTrain, next="—";
@@ -26,7 +37,7 @@ export function refreshHUD(){
   }else next="Dinas selesai";
   $("hudNext").textContent=next;
   $("btnPause").disabled=S.G.phase!=="playing";
-  $("btnPause").textContent=S.G.paused&&!S.G.pausedBySchedule?"▶":"❚❚";
+  $("btnPause").textContent=S.G.pausedManual?"▶":"❚❚";
   if(!$("scheduleOverlay").hidden) refreshSched();
 }
 export function refreshSched(){
@@ -50,16 +61,14 @@ export function refreshSched(){
   });
 }
 export function openSchedule(){
+  if(!S.G||S.G.phase!=="playing"||isPortraitPhone()) return;
   refreshSched();
   $("scheduleOverlay").hidden=false;
-  if(S.G&&S.G.phase==="playing"){ S.G.paused=true; S.G.pausedBySchedule=true; sireneSound(false); }
+  S.G.pausedBySchedule=true; refreshPaused();
 }
 export function closeSchedule(){
   $("scheduleOverlay").hidden=true;
-  if(S.G&&S.G.pausedBySchedule){
-    S.G.paused=false; S.G.pausedBySchedule=false;
-    if(S.G.sirene) sireneSound(true);
-  }
+  if(S.G){ S.G.pausedBySchedule=false; refreshPaused(); }
   refreshHUD();
 }
 export function isPortraitPhone(){
@@ -67,20 +76,28 @@ export function isPortraitPhone(){
 }
 export function checkOrientation(){
   if(!S.G||S.G.phase!=="playing") return;
-  if(isPortraitPhone()&&!S.G.paused){ S.G.paused=true; S.G.pausedByRotate=true; sireneSound(false); }
-  else if(!isPortraitPhone()&&S.G.pausedByRotate){
-    S.G.paused=false; S.G.pausedByRotate=false;
-    if(S.G.sirene) sireneSound(true);
+  var portrait=isPortraitPhone();
+  if(portrait&&!$("scheduleOverlay").hidden) $("scheduleOverlay").hidden=true;
+  if(S.G.pausedByRotate!==portrait){
+    S.G.pausedByRotate=portrait;
+    if(portrait) S.G.pausedBySchedule=false;
+    refreshPaused();
   }
 }
 window.addEventListener("resize",checkOrientation);
 export function startShift(){
+  if(isPortraitPhone()) return; /* overlay putar HP: tombol di belakang tidak boleh aktif */
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   audio(); sireneSound(false);
   try{
     if(screen.orientation&&screen.orientation.lock)
       screen.orientation.lock("landscape").catch(function(){});
   }catch(e){}
   S.G=newGame();
+  S.keysDown={}; if(S.joyVec){ S.joyVec.x=0; S.joyVec.y=0; }
+  S.karetAnim=null; if(S.handBand) S.handBand.visible=true;
+  if(S.karetProj) S.karetProj.visible=false;
+  document.body.classList.add("playing");
   S.builtTrain=null;
   if(S.trainGroup) S.trainGroup.visible=false;
   if(S.bookStampMesh) S.bookStampMesh.visible=false;
@@ -90,6 +107,7 @@ export function startShift(){
   $("banner").hidden=true; $("toast").className="toast";
   log("Serah terima dinas pagi JPL 147. Inventaris: HT, bendera merah & hijau, lentera, karet gelang — lengkap.");
   banner("<b>Dinas pagi</b> · KA pertama "+fmtClock(SCHEDULE[0].time),false,5);
+  checkOrientation();
   refreshObjective(); refreshHUD();
 }
 export function categoryCounts(){
@@ -107,6 +125,9 @@ export function categoryCounts(){
 export function endShift(won,reason){
   if(!S.G||S.G.phase==="ended") return;
   S.G.phase="ended"; sireneSound(false);
+  $("scheduleOverlay").hidden=true;
+  S.G.pausedBySchedule=false; S.G.pausedManual=false; S.G.pausedByRotate=false; refreshPaused();
+  document.body.classList.remove("playing");
   var score=finalScore();
   var pass=won&&score>=60;
   $("endTitle").textContent=won?"Dinas Pagi Selesai":"Dinas Gagal";
@@ -136,5 +157,6 @@ export function endShift(won,reason){
   refreshObjective();
   $("endOverlay").hidden=false;
   refreshHUD();
+  var again=$("btnAgain"); if(again&&again.focus) again.focus();
 }
 
