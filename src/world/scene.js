@@ -926,7 +926,7 @@ export function syncScene(dt,nowMs){
     S.phoneMesh.position.y=2.47+(ringing&&!reducedMotion?Math.abs(Math.sin(nowMs/45))*0.05:0);
     S.phoneMesh.rotation.y=0.5+(ringing&&!reducedMotion?Math.sin(nowMs/45)*0.06:0);
   }
-  if(S.phoneGlow) S.phoneGlow.visible=!!(S.G&&S.G.objectiveAction==="phone")&&blink;
+  if(S.phoneGlow) S.phoneGlow.visible=!!ringing&&blink; /* telepon berdering menyala sendiri, bukan penanda tutor */
   if(S.bookGlow) S.bookGlow.visible=!!(S.G&&S.G.objectiveAction==="book")&&blink;
   /* penanda target tugas */
   var target=S.G?S.G.objectiveTarget:null;
