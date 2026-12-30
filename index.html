@@ -16,11 +16,12 @@
 
   <div class="hud" aria-label="Status dinas">
     <div class="hud-left">
-      <div class="cell"><span class="lab">Jam</span><span class="val" id="hudClock">07.08</span></div>
+      <div class="cell"><span class="lab">Jam</span><span class="val" id="hudClock">07.00</span></div>
       <div class="cell ka"><span class="lab">KA</span><span class="val" id="hudNext">—</span></div>
     </div>
     <div class="hud-right">
       <div class="cell"><span class="lab">Nilai</span><span class="val" id="hudScore">0</span></div>
+      <button class="hudbtn" id="btnHelp" type="button" aria-label="Petunjuk">?</button>
       <button class="hudbtn" id="btnSchedule" type="button" aria-label="Jadwal">☰</button>
       <button class="hudbtn" id="btnSound" type="button" aria-pressed="true" aria-label="Suara">♪</button>
       <button class="hudbtn" id="btnPause" type="button" disabled aria-label="Jeda">❚❚</button>
@@ -33,7 +34,7 @@
       <span class="dots" id="objDots" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span>
     </div>
     <div class="task" id="objTask">—</div>
-    <div class="hint"><span class="arrow" id="objArrow" hidden><i id="objArrowI">↑</i></span><span id="objHint"></span></div>
+    <div class="hint"><span class="arrow" id="objArrow" hidden><i id="objArrowI">↑</i></span><span id="objHint"></span><span id="objDist"></span></div>
   </div>
   <div class="banner" id="banner" hidden></div>
   <div class="toast" id="toast"></div>
@@ -60,8 +61,8 @@
         <li><span><span class="tm">07.28</span> KA Jarak Jauh</span><span class="st wait">←</span></li>
         <li><span><span class="tm">07.42</span> KA Peti Kemas</span><span class="st wait">→</span></li>
       </ul>
-      <p class="flow">Ikuti 1 langkah di atas layar.<br>Tombol besar kanan bawah selalu tombol yang benar.</p>
-      <p class="keys">Joystick kiri untuk jalan · Seret layar untuk menengok</p>
+      <p class="flow">Kereta pertama dipandu langkahnya.<br>Setelah itu dinas bebas — tekan ? bila butuh petunjuk.</p>
+      <p class="keys">HP: joystick kiri jalan · seret layar menengok<br>PC: WASD jalan · E aksi · Tab jadwal · Esc jeda</p>
       <button class="bigbtn" id="btnStart" type="button">Mulai Dinas</button>
     </div>
   </div>

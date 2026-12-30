@@ -1,9 +1,11 @@
 # Penjaga Perlintasan Kereta
 
 Game simulator 3D petugas penjaga perlintasan sebidang (PJL) Indonesia.
-Kamu bertugas di JPL 147 pada dinas pagi: 3 kereta, alur 6 langkah jelas —
-angkat telepon PPKA → sirene → tutup palang → keluar awasi + semboyan →
-buka palang → catat buku dinas. Main landscape (layar samping).
+Kamu bertugas di JPL 147 pada dinas pagi: 3 kereta — angkat telepon PPKA →
+sirene → tutup palang → keluar awasi + semboyan → buka palang → catat buku
+dinas. Kereta pertama dipandu petunjuk langkah (tutorial); setelah itu
+petunjuk hilang dan dinas bebas, tombol ? menampilkannya lagi sesaat.
+Main landscape (layar samping).
 
 Main: https://penjaga-perlintasan-kereta.pages.dev/
 
