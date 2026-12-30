@@ -28,7 +28,8 @@ export function init3D(){
   S.scene.add(S.hemiLight);
   S.sunLight=new THREE.DirectionalLight(0xfff2d8,2.5);
   S.sunLight.castShadow=true;
-  S.sunLight.shadow.mapSize.set(2048,2048);
+  var shadowSize=(window.innerWidth<900)?1024:2048;
+  S.sunLight.shadow.mapSize.set(shadowSize,shadowSize);
   S.sunLight.shadow.camera.left=-62; S.sunLight.shadow.camera.right=62;
   S.sunLight.shadow.camera.top=62; S.sunLight.shadow.camera.bottom=-62;
   S.sunLight.shadow.camera.near=5; S.sunLight.shadow.camera.far=240;
@@ -54,6 +55,7 @@ export function init3D(){
     var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     drag.moved+=Math.abs(dx)+Math.abs(dy);
     drag.x=e.clientX; drag.y=e.clientY;
+    S.lastLookAt=performance.now();
     S.G.yaw-=dx*0.0046;
     S.G.pitch=Math.max(-1.15,Math.min(1.15,S.G.pitch-dy*0.0042));
   });
@@ -69,7 +71,7 @@ export function resize3D(){
   var cv=$("game");
   var w=window.innerWidth||cv.clientWidth, h=window.innerHeight||cv.clientHeight;
   cv.style.width=w+"px"; cv.style.height=h+"px";
-  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var dpr=Math.min(1.75,window.devicePixelRatio||1);
   S.renderer.setPixelRatio(dpr);
   S.renderer.setSize(w,h,false);
   S.camera.aspect=w/h;

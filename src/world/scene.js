@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { S, STOP_DOWN, STOP_UP, TRACK_Y, WATCH_SPOT, ZONE_BOT, ZONE_TOP } from '../game/state.js';
 import { recklessActive, tailX, trainTrackY } from '../game/trains.js';
-import { vehicleInZone } from '../game/vehicles.js';
-import { addScore, banner, log } from '../ui/dom.js';
 
 /* ============ Adegan 3D (Three.js, low-poly orisinal) ============ */
 /* Pemetaan koordinat logika 2D -> dunia 3D:
@@ -165,7 +163,7 @@ export function buildStaticScene(){
   // tiang listrik sepanjang jalan + kabel
   var poleTops=[];
   for(var pz=-56;pz<=56;pz+=16){
-    if(Math.abs(pz)<13) continue;
+    if(Math.abs(pz)<13||pz===16) continue; /* pz=16 menghalangi titik awas PJL */
     cyl3(S.scene,0.18,0.24,9,12.6,4.5,pz,0x6b5138,{rough:1});
     box3(S.scene,2.6,0.22,0.22,12.6,8.5,pz,0x6b5138,{});
     poleTops.push(pz);
@@ -175,7 +173,7 @@ export function buildStaticScene(){
     S.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
   });
   // lampu jalan dekat perlintasan
-  [[-11.5,-16],[11.5,16]].forEach(function(p){
+  [[-11.5,-16],[11.5,26]].forEach(function(p){
     cyl3(S.scene,0.14,0.18,7.6,p[0],3.8,p[1],0x444a50,{rough:0.6,metal:0.5});
     box3(S.scene,p[0]<0?2.4:-2.4,0.18,0.18,p[0]+(p[0]<0?1.1:-1.1),7.55,p[1],0x444a50,{});
     var bulbMat=new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffd98a,emissiveIntensity:0});
@@ -295,7 +293,7 @@ export function buildAndreas(x,z,faceY){
     var lm=new THREE.MeshStandardMaterial({color:0x5c1a20,emissive:0xff2233,emissiveIntensity:0,roughness:0.4});
     sph3(g,0.52,off,4.35,-0.42,0x5c1a20,{mat:lm,shadow:false,sy:1,sz:0.55});
     cyl3(g,0.6,0.66,0.55,off,4.72,-0.5,0x22262b,{rx:Math.PI/2.6,shadow:false});
-    var glow=glowSprite(0xff3344,3.4); glow.position.set(off,4.35,-0.8); glow.visible=false; g.add(glow);
+    var glow=glowSprite(0xff3344,2.4); glow.position.set(off,4.35,-0.8); glow.visible=false; g.add(glow);
     S.signLamps.push({mat:lm,glow:glow,phase:i});
   });
   // papan kecil JPL
@@ -322,7 +320,7 @@ export function buildBarrier(x,z,sign){
   box3(pivot,1.1,0.9,0.5,-sign*1.0,0,0,0x3a3f45,{});           // pemberat
   var tipMat=new THREE.MeshStandardMaterial({color:0x5c1a20,emissive:0xff2233,emissiveIntensity:0});
   sph3(pivot,0.3,sign*11.7,0,0,0x5c1a20,{mat:tipMat,shadow:false});
-  var tipGlow=glowSprite(0xff3344,2.2); tipGlow.position.set(sign*11.7,0,0); tipGlow.visible=false; pivot.add(tipGlow);
+  var tipGlow=glowSprite(0xff3344,1.4); tipGlow.position.set(sign*11.7,0,0); tipGlow.visible=false; pivot.add(tipGlow);
   S.signLamps.push({mat:tipMat,glow:tipGlow,phase:sign>0?1:0});
   S.barrierPivots.push({pivot:pivot,sign:sign,lift:0});
 }
@@ -468,20 +466,20 @@ export function buildPosInterior(){
     ctx.fillStyle="#17302a"; ctx.textAlign="center";
     ctx.font="700 30px 'Barlow Condensed',sans-serif";
     ctx.fillText("JADWAL KA",128,42); ctx.fillText("JPL 147",128,76);
-    ctx.font="600 25px Barlow,sans-serif"; ctx.textAlign="left";
-    ctx.fillText("07.14  Commuter",22,132);
-    ctx.fillText("07.28  Jarak Jauh",22,182);
-    ctx.fillText("07.42  Peti Kemas",22,232);
-    ctx.fillStyle="#c0272d"; ctx.font="700 22px Barlow,sans-serif";
-    ctx.fillText("Waspada Semboyan 21!",22,292);
+    ctx.font="600 23px Barlow,sans-serif"; ctx.textAlign="left";
+    ctx.fillText("07.14 Commuter",18,132);
+    ctx.fillText("07.28 Jarak Jauh",18,182);
+    ctx.fillText("07.42 Peti Kemas",18,232);
+    ctx.fillStyle="#c0272d"; ctx.font="700 20px Barlow,sans-serif";
+    ctx.fillText("Waspada S.21!",18,292);
     var tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
     var m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.5),
       new THREE.MeshStandardMaterial({map:tex,roughness:0.9}));
     m.position.set(x,y,z); m.rotation.y=ry; g.add(m);
     return m;
   }
-  jadwalPaper(18.9,3.55,17.46,0);
-  hitBox(g,1.9,2.7,0.7,18.9,3.55,17.6,"jadwal","Baca jadwal KA");
+  jadwalPaper(19.7,3.55,17.46,0);
+  hitBox(g,1.9,2.7,0.7,19.7,3.55,17.6,"jadwal","Baca jadwal KA");
 
   /* poster semboyan + jam dinding */
   labelPlane(g,"S.3 BERHENTI · HIJAU AMAN",4.6,0.9,28.78,4.2,21.5,-Math.PI/2,"#17302a","#ffcf3f");
@@ -567,8 +565,8 @@ export function buildPosInterior(){
 
   /* penanda target tugas: tiang cahaya tembus dinding + panah melayang + cincin */
   S.markerSprite=glowSprite(0xffd60a,3.2); S.markerSprite.visible=false; S.scene.add(S.markerSprite);
-  S.markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.55,15,14,1,true),
-    new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:0.32,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+  S.markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.34,15,14,1,true),
+    new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:0.18,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
   S.markerBeam.renderOrder=998; S.markerBeam.visible=false; S.scene.add(S.markerBeam);
   S.markerCone=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.7,4),
     new THREE.MeshBasicMaterial({color:0xffd60a,depthTest:false,transparent:true,opacity:0.95}));
@@ -581,8 +579,8 @@ export function buildPosInterior(){
 /* tangan pemain (viewmodel): kanan pegang karet gelang, kiri bendera */
 export function buildHands(){
   S.handsGroup=new THREE.Group();
-  S.handsGroup.position.set(0,-0.66,-1.25);
-  S.handsGroup.scale.setScalar(0.52);
+  S.handsGroup.position.set(0,-0.78,-1.25);
+  S.handsGroup.scale.setScalar(0.46);
   S.camera.add(S.handsGroup);
   var skin=0xc98a5e, sleeve=0x7fb2d9;
   /* tangan kanan + karet gelang */
@@ -626,18 +624,6 @@ export function fireKaret(){
   if(!to) to=S.camera.position.clone().add(dir.multiplyScalar(46));
   S.karetAnim={t:0,dur:hit?0.32:0.5,from:from,to:to,hitVeh:hit?rv:null,done:false};
   if(S.handBand) S.handBand.visible=false;
-}
-export function resolveKaretHit(v){
-  if(!v.reckless||v.passed) return;
-  if(vehicleInZone(v)){
-    v.cruise=300; v.speed=300;
-    addScore(3,"Karet gelang kena — penerobos buru-buru keluar rel");
-  }else{
-    v.reckless=false; v.warned=false; v.recklessPhase="stopped"; v.speed=0;
-    addScore(6,"Jepretan karet gelang menghentikan motor penerobos!");
-    banner("<b>Kena!</b> Motor penerobos berhenti dan mengantre seperti yang lain.",false,5);
-    log("Motor penerobos dihentikan dengan karet gelang.");
-  }
 }
 export function wheel(parent,x,y,z,r,w){
   var m=cyl3(parent,r,r,w,x,y,z,0x1c1e22,{rz:Math.PI/2,rough:0.9,seg:16});
@@ -746,8 +732,20 @@ export function wagonSideTexture(tr){
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   return tex;
 }
+export function disposeGroup(g){
+  if(!g) return;
+  g.traverse(function(o){
+    if(o.geometry) o.geometry.dispose();
+    if(o.material){
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+        if(m.map) m.map.dispose();
+        m.dispose();
+      });
+    }
+  });
+}
 export function buildTrainMesh(tr){
-  if(S.trainGroup){ S.scene.remove(S.trainGroup); }
+  if(S.trainGroup){ S.scene.remove(S.trainGroup); disposeGroup(S.trainGroup); }
   S.trainGroup=new THREE.Group(); S.scene.add(S.trainGroup);
   var locoLen=tr.type==="krl"?11.8:15, wagonLen=11.8, Wd=4.5;
   var sideTex=wagonSideTexture(tr);
@@ -839,8 +837,8 @@ export function buildTrainMesh(tr){
 export const DAY_KEYS=[
   {h:0,   sky:0x0d1830,sun:0.14,sunCol:0x9db8e8,hemi:0.34,lamp:1},
   {h:4.8, sky:0x101e38,sun:0.14,sunCol:0x9db8e8,hemi:0.36,lamp:1},
-  {h:6.2, sky:0xf6c491,sun:1.45,sunCol:0xffc08a,hemi:0.85,lamp:0.3},
-  {h:8,   sky:0x8fc7e8,sun:2.7, sunCol:0xfff2d8,hemi:1.18,lamp:0},
+  {h:6.4, sky:0xf6c491,sun:1.45,sunCol:0xffc08a,hemi:0.85,lamp:0.3},
+  {h:7.6, sky:0x8fc7e8,sun:2.7, sunCol:0xfff2d8,hemi:1.18,lamp:0},
   {h:15.5,sky:0x8fc7e8,sun:2.7, sunCol:0xfff2d8,hemi:1.18,lamp:0},
   {h:17.4,sky:0xf2995c,sun:1.8, sunCol:0xff9a52,hemi:0.85,lamp:0.25},
   {h:18.8,sky:0x3a4470,sun:0.35,sunCol:0x8fa8d8,hemi:0.45,lamp:0.9},
@@ -949,7 +947,9 @@ export function syncScene(dt,nowMs){
     }
   }
   if(S.markerBeam){
-    S.markerBeam.visible=showMarker&&S.G.objectiveAction!=="semboyan";
+    var playerInPos=S.G&&S.G.pjlX>540&&S.G.pjlX<650&&S.G.pjlY>622&&S.G.pjlY<708;
+    var targetInPos=(target==="phone"||target==="panel"||target==="book");
+    S.markerBeam.visible=showMarker&&S.G.objectiveAction!=="semboyan"&&!(playerInPos&&targetInPos);
     if(S.markerBeam.visible){
       S.markerBeam.material.color.setHex(mcol);
       S.markerBeam.position.set(mpos[0],7.5,mpos[2]);
@@ -977,6 +977,7 @@ export function syncScene(dt,nowMs){
   for(var i=S.vehMeshes.length-1;i>=0;i--){
     if(alive.indexOf(S.vehMeshes[i].v)<0){
       S.vehGroup.remove(S.vehMeshes[i].mesh);
+      disposeGroup(S.vehMeshes[i].mesh);
       S.vehMeshes.splice(i,1);
     }
   }
@@ -1052,7 +1053,7 @@ export function syncScene(dt,nowMs){
   /* tangan: ayunan jalan, bendera terangkat saat semboyan, karet kembali */
   if(S.handsGroup){
     var moving=S.G&&S.G.speedNow>8;
-    S.handsGroup.position.y=-0.66+(moving&&!reducedMotion?Math.sin(S.G.walkPhase*2)*0.035:Math.sin(nowMs/1100)*0.008);
+    S.handsGroup.position.y=-0.78+(moving&&!reducedMotion?Math.sin(S.G.walkPhase*2)*0.035:Math.sin(nowMs/1100)*0.008);
     S.handsGroup.position.x=moving&&!reducedMotion?Math.sin(S.G.walkPhase)*0.02:0;
     var waving=S.G&&S.G.flagWave>0;
     var targetY=waving?0.34:-0.42, targetX=waving?-0.4:-0.72;
@@ -1080,7 +1081,7 @@ export function syncScene(dt,nowMs){
     S.karetProj.position.y+=Math.sin(k*Math.PI)*0.7;
     S.karetProj.rotation.x+=dt*22; S.karetProj.rotation.y+=dt*17;
     if(k>=1){
-      if(S.karetAnim.hitVeh&&!S.karetAnim.done){ S.karetAnim.done=true; resolveKaretHit(S.karetAnim.hitVeh); }
+      /* kena sudah ditentukan logika game (actions.js), ini visual saja */
       S.karetProj.visible=false;
       S.karetAnim=null;
     }
