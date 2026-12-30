@@ -4,7 +4,7 @@ import { initJoystick } from './controls/player.js';
 import { actKaret, actSemboyan, interact } from './game/actions.js';
 import { S } from './game/state.js';
 import { currentObjective } from './game/trains.js';
-import { expandObjective, pressAction, refreshObjective, update } from './game/update.js';
+import { expandObjective, pressAction, refreshObjective, toggleHelp, update } from './game/update.js';
 import { $, banner, hideBanner } from './ui/dom.js';
 import { checkOrientation, closeSchedule, isPortraitPhone, openSchedule, refreshHUD, refreshPaused, refreshSched, startShift } from './ui/hud.js';
 import { init3D, resize3D, showErr } from './world/renderer.js';
@@ -23,6 +23,11 @@ $("btnMenu").addEventListener("click",function(){
 });
 $("btnAction").addEventListener("click",pressAction);
 $("objective").addEventListener("click",expandObjective);
+$("btnHelp").addEventListener("click",function(){
+  if(isPortraitPhone()) return; /* overlay portrait memblokir input di belakangnya */
+  toggleHelp();
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+});
 $("btnSchedule").addEventListener("click",function(){
   if($("scheduleOverlay").hidden) openSchedule(); else closeSchedule();
 });
@@ -63,7 +68,8 @@ document.addEventListener("keydown",function(e){
   if(e.repeat) return;
   if(!S.G||S.G.phase!=="playing") return;
   if(!$("scheduleOverlay").hidden) return;
-  if(k==="e"||k===" ") pressAction();
+  if(k==="?"||k==="h") toggleHelp();
+  else if(k==="e"||k===" ") pressAction();
   else if(k==="q") actSemboyan();
   else if(k==="k") actKaret();
   else if(k==="p") togglePause();
