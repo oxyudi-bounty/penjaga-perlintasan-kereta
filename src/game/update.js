@@ -1,0 +1,161 @@
+import { audio, sndClank, sndStep, sndWarn } from '../audio/audio.js';
+import { movePlayer } from '../controls/player.js';
+import { actBook, actBuka, actKaret, actSemboyan, actSireneBtn, actTutup } from './actions.js';
+import { PHONE_ETA, S } from './state.js';
+import { TARGET_POS, answerPhone, currentObjective, recklessActive, resolveCycleIfDone, startRinging, updateTrain } from './trains.js';
+import { updateVehicles } from './vehicles.js';
+import { $, addScore, log, toast } from '../ui/dom.js';
+import { refreshHUD } from '../ui/hud.js';
+
+/* ============ Update utama ============ */
+export function update(dt){
+  if(!S.G||S.G.phase!=="playing"||S.G.paused) return;
+  S.G.t+=dt;
+  if(S.G.karetCd>0) S.G.karetCd-=dt;
+  if(S.G.semboyanCd>0) S.G.semboyanCd-=dt;
+  if(S.G.flagWave>0) S.G.flagWave-=dt;
+  if(S.G.shake>0) S.G.shake=Math.max(0,S.G.shake-dt*22);
+  if(S.G.bannerUntil&&S.G.t>S.G.bannerUntil){ $("banner").hidden=true; S.G.bannerUntil=0; }
+
+  /* jam: dipercepat saat menunggu jadwal, normal-santai saat KA dilayani */
+  var tr=S.G.cycleTrain;
+  if(tr&&!tr.tailClear) S.G.clockMin+=dt*(3/PHONE_ETA);
+  else if(tr) S.G.clockMin+=dt*0.055;
+  else S.G.clockMin+=dt*2.0;
+
+  /* telepon berdering saat jadwal mendekat */
+  if(!S.G.cycleTrain&&S.G.nextIdx<S.G.trains.length){
+    var nx=S.G.trains[S.G.nextIdx];
+    if(S.G.clockMin>=nx.time-3) startRinging(nx);
+  }
+
+  movePlayer(dt);
+
+  /* gerakan palang */
+  if(S.G.barrierState==="closing"){
+    S.G.barrier=Math.min(1,S.G.barrier+dt/3.2);
+    if(S.G.barrier>=1){
+      S.G.barrierState="closed"; S.G.barrierClosedSince=S.G.t; sndClank();
+      var ct=S.G.cycleTrain;
+      if(ct&&!ct.closedAt) ct.closedAt=S.G.t;
+      log("Palang tertutup penuh.");
+    }
+  }else if(S.G.barrierState==="opening"){
+    S.G.barrier=Math.max(0,S.G.barrier-dt/3.2);
+    if(S.G.barrier<=0){ S.G.barrierState="open"; S.G.barrierClosedSince=0; sndClank(); log("Palang terbuka, lalu lintas jalan."); }
+  }
+  /* angkatan palang oleh penerobos mereda */
+  for(var li=0;li<2;li++){
+    var rv=recklessActive();
+    var lifting=rv&&rv.recklessPhase==="lift"&&((rv.dir>0&&li===0)||(rv.dir<0&&li===1));
+    var target=lifting?0.62:0;
+    S.G.barrierLift[li]+=(target-S.G.barrierLift[li])*Math.min(1,dt*3.2);
+  }
+
+  updateTrain(dt);
+  if(S.G.phase!=="playing") return;
+  updateVehicles(dt);
+  resolveCycleIfDone();
+  if(S.G.phase!=="playing") return;
+
+  /* penalti palang tertutup terlalu lama tanpa KA */
+  var ct2=S.G.cycleTrain;
+  var noTrainSoon=!ct2||(!ct2.tailClear&&ct2.tArrive>24);
+  var closedLong=S.G.barrierClosedSince&&S.G.t-S.G.barrierClosedSince>3;
+  var overdueOpen=ct2&&ct2.tailClear&&S.G.barrierState==="closed"&&S.G.t-ct2.tailAt>13;
+  if(S.G.barrier>0.9&&((noTrainSoon&&closedLong)||overdueOpen)){
+    S.G.flowPenaltyAcc+=dt;
+    if(S.G.flowPenaltyAcc>3){
+      S.G.flowPenaltyAcc=0;
+      addScore(-3,overdueOpen?"Palang belum dibuka — antrean mengular":"Palang tertutup tanpa kereta — lalu lintas macet");
+    }
+  }else S.G.flowPenaltyAcc=0;
+
+  refreshObjective();
+}
+S.prevStepVal=null, S.lastObjKey="", S.objFlashTimer=null;
+export function warnWrong(o,msg){
+  sndWarn();
+  var btn=$("btnAction");
+  if(btn){ btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); }
+  if(msg){ toast(msg,"minus"); return; }
+  if(!o) return;
+  if(o.needMove&&o.target&&TARGET_POS[o.target])
+    toast("Belum bisa — jalan ke "+TARGET_POS[o.target].label+" dulu, ikuti panah","minus");
+  else if(o.action==="wait") toast("Tunggu telepon berdering dulu","minus");
+  else if(o.action==="closing"||o.action==="opening") toast("Tunggu palang selesai bergerak","minus");
+  else if(o.action==="awasi") toast("Awasi dulu sampai kereta habis lewat","minus");
+  else toast("Ikuti langkah di atas layar","minus");
+}
+export function pressAction(){
+  if(!S.G||S.G.phase!=="playing") return;
+  audio();
+  if(S.G.paused){ toast("Sedang jeda — tekan ▶ untuk lanjut","minus"); return; }
+  var o=currentObjective();
+  if(!o) return;
+  if(!o.ready){ warnWrong(o); return; }
+  if(o.action==="phone") answerPhone();
+  else if(o.action==="sirene") actSireneBtn();
+  else if(o.action==="tutup") actTutup();
+  else if(o.action==="semboyan") actSemboyan();
+  else if(o.action==="karet") actKaret();
+  else if(o.action==="buka") actBuka();
+  else if(o.action==="book") actBook();
+  refreshObjective(); refreshHUD();
+}
+export function refreshObjective(){
+  var el=$("objective"), btn=$("btnAction");
+  var o=(S.G&&S.G.phase==="playing")?currentObjective():null;
+  if(!o){
+    el.hidden=true; if(btn) btn.hidden=true;
+    S.prevStepVal=null; S.lastObjKey="";
+    if(S.G){ S.G.objectiveTarget=null; S.G.objectiveAction=null; }
+    return;
+  }
+  el.hidden=false;
+  /* umpan balik langkah benar: bunyi + kilatan hijau saat langkah naik */
+  var val=S.G.nextIdx*10+o.step;
+  if(S.prevStepVal!==null&&val>S.prevStepVal&&!(S.prevStepVal%10===0&&o.step===1)){
+    sndStep();
+    el.classList.add("flash");
+    clearTimeout(S.objFlashTimer);
+    S.objFlashTimer=setTimeout(function(){ el.classList.remove("flash"); },650);
+  }
+  S.prevStepVal=val;
+  var tr=S.G.cycleTrain;
+  var key=[o.step,o.task,o.hint,o.btn,o.ready,o.danger,tr?tr.no:""].join("|");
+  if(key!==S.lastObjKey){
+    S.lastObjKey=key;
+    $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+" dari 6"+(tr?" · "+tr.no:"");
+    $("objTask").textContent=o.task;
+    $("objHint").textContent=o.hint;
+    el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"");
+    var dots=$("objDots").children;
+    for(var i=0;i<dots.length;i++){
+      dots[i].className=i<o.step-1?"done":(i===o.step-1?"now":"");
+      dots[i].textContent=i<o.step-1?"✓":String(i+1);
+    }
+    if(btn){
+      btn.hidden=false;
+      btn.className="kind-"+(o.kind||"amber")+(o.ready?" ready":" dim");
+      btn.innerHTML=o.btn+"<small>"+(o.ready?"Tekan tombol ini":(o.needMove?"Ikuti panah dulu":"Tunggu…"))+"</small>";
+      btn.setAttribute("aria-disabled",o.ready?"false":"true");
+    }
+  }
+  /* panah penunjuk arah + jarak ke objek langkah ini */
+  var arrow=$("objArrow");
+  if(o.needMove&&o.target&&TARGET_POS[o.target]){
+    var tp=TARGET_POS[o.target];
+    var dx=tp.x-S.G.pjlX, dy=tp.y-S.G.pjlY;
+    var fx=-Math.sin(S.G.yaw), fy=-Math.cos(S.G.yaw);
+    var rx=Math.cos(S.G.yaw), ry=-Math.sin(S.G.yaw);
+    var rel=Math.atan2(dx*rx+dy*ry,dx*fx+dy*fy);
+    arrow.hidden=false;
+    $("objArrowI").style.transform="rotate("+rel+"rad)";
+    var distTxt=" · "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
+    if($("objHint").textContent.indexOf(" m")<0) $("objHint").textContent=o.hint+distTxt;
+    else $("objHint").textContent=o.hint+distTxt;
+  }else arrow.hidden=true;
+  S.G.objective=o.task; S.G.objectiveTarget=o.target;
+  S.G.objectiveAction=o.action; S.G.objectiveDanger=!!o.danger; S.G.objectiveNeedMove=!!o.needMove;
+}
