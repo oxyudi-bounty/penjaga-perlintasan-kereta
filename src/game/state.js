@@ -48,6 +48,7 @@ export function newGame(){
     vehicles:[], spawnTimer:0.4, trains:trains,
     activeTrain:null, cycleTrain:null, nextIdx:0,
     karetCd:0, karetPending:null, semboyanCd:0, flowPenaltyAcc:0, crashInfo:null,
-    bannerUntil:0, shake:0, phoneRingAcc:0, objective:"", objectiveDanger:false
+    bannerUntil:0, shake:0, phoneRingAcc:0, objective:"", objectiveDanger:false,
+    helpUntil:0, tutorialToastShown:false /* petunjuk langkah: hanya kereta pertama, lalu hilang; ? menampilkannya sesaat */
   };
 }

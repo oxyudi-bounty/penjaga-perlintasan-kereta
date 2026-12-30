@@ -97,6 +97,19 @@ export function expandObjective(){
   S.objExpandUntil=S.G.t+2.5;
   var el=$("objective"); if(el) el.classList.remove("mini");
 }
+export function toggleHelp(){
+  /* tombol ?: tampilkan petunjuk langkah sesaat, ketuk lagi untuk menyembunyikan.
+     Petunjuk tidak pernah menetap — kedaluwarsa sendiri setelah beberapa detik. */
+  if(!S.G||S.G.phase!=="playing") return;
+  if(S.G.nextIdx>0&&S.G.t<(S.G.helpUntil||0)){
+    S.G.helpUntil=0;
+  }else{
+    S.G.helpUntil=S.G.t+8;
+    S.objExpandUntil=S.G.t+2.5;
+    S.lastObjKey=""; /* paksa render ulang petunjuk */
+  }
+  refreshObjective();
+}
 export function warnWrong(o,msg){
   sndWarn();
   var btn=$("btnAction");
@@ -104,11 +117,11 @@ export function warnWrong(o,msg){
   if(msg){ toast(msg,"minus"); return; }
   if(!o) return;
   if(o.needMove&&o.target&&TARGET_POS[o.target])
-    toast("Belum bisa — jalan ke "+TARGET_POS[o.target].label+" dulu, ikuti panah","minus");
+    toast("Belum bisa — dekati "+TARGET_POS[o.target].label+" dulu","minus");
   else if(o.action==="wait") toast("Tunggu telepon berdering dulu","minus");
   else if(o.action==="closing"||o.action==="opening") toast("Tunggu palang selesai bergerak","minus");
   else if(o.action==="awasi") toast("Awasi dulu sampai kereta habis lewat","minus");
-  else toast("Ikuti langkah di atas layar","minus");
+  else toast("Belum waktunya","minus");
 }
 export function pressAction(){
   if(!S.G||S.G.phase!=="playing") return;
@@ -139,18 +152,29 @@ export function refreshObjective(){
     if(S.G){ S.G.objectiveTarget=null; S.G.objectiveAction=null; }
     return;
   }
-  /* petunjuk besar hanya sesaat saat tugas berubah, lalu menyusut jadi
-     bar kecil satu baris di atas layar agar tidak menutupi pandangan */
+  /* Tutor langkah HANYA kereta pertama. Satu siklus selesai -> petunjuk
+     hilang total, pemain dinas bebas (telepon berdering, panel, semboyan,
+     buku dinas tanpa dituntun). Tombol ? menampilkannya lagi sesaat.
+     Darurat motor menerobos: cukup banner kecil sesaat + tombol karet. */
+  var tutorial=S.G.nextIdx===0;
+  var help=S.G.t<(S.G.helpUntil||0);
+  var showGuide=tutorial||help;
+  var emergency=o.action==="karet";
+  if(!tutorial&&!S.G.tutorialToastShown){
+    S.G.tutorialToastShown=true;
+    toast("Tutorial selesai — dinas bebas. Tekan ? bila butuh petunjuk","");
+  }
+  /* petunjuk tampil ringkas sesaat saat tugas berubah, lalu bar kecil */
   var expandKey=[S.G.nextIdx,o.step,o.action,o.task].join("|");
   if(expandKey!==S.objExpandKey){
     S.objExpandKey=expandKey;
     S.objExpandUntil=S.G.t+2.5;
   }
   var mini=S.G.t>=S.objExpandUntil;
-  el.hidden=false;
-  /* umpan balik langkah benar: bunyi + kilatan hijau saat langkah naik */
+  el.hidden=!showGuide;
+  /* umpan balik langkah benar hanya selama tutorial/petunjuk tampil */
   var val=S.G.nextIdx*10+o.step;
-  if(S.prevStepVal!==null&&val>S.prevStepVal&&!(S.prevStepVal%10===0&&o.step===1)){
+  if(showGuide&&S.prevStepVal!==null&&val>S.prevStepVal&&!(S.prevStepVal%10===0&&o.step===1)){
     sndStep();
     el.classList.add("flash");
     clearTimeout(S.objFlashTimer);
@@ -158,29 +182,38 @@ export function refreshObjective(){
   }
   S.prevStepVal=val;
   var tr=S.G.cycleTrain;
-  var key=[o.step,o.task,o.hint,o.btn,o.ready,o.danger,tr?tr.no:""].join("|");
+  var key=[showGuide,o.step,o.task,o.hint,o.btn,o.ready,o.danger,tr?tr.no:""].join("|");
   if(key!==S.lastObjKey){
     S.lastObjKey=key;
-    $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+"/6";
-    $("objTask").textContent=o.task;
-    $("objHint").textContent=o.hint;
-    el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"")+(mini?" mini":"");
-    var dots=$("objDots").children;
-    for(var i=0;i<dots.length;i++){
-      dots[i].className=i<o.step-1?"done":(i===o.step-1?"now":"");
-      dots[i].textContent=i<o.step-1?"✓":String(i+1);
+    if(showGuide){
+      $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+"/6";
+      $("objTask").textContent=o.task;
+      $("objHint").textContent=o.hint;
+      el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"")+(mini?" mini":"");
+      var dots=$("objDots").children;
+      for(var i=0;i<dots.length;i++){
+        dots[i].className=i<o.step-1?"done":(i===o.step-1?"now":"");
+        dots[i].textContent=i<o.step-1?"\u2713":String(i+1);
+      }
     }
     if(btn){
-      btn.hidden=false;
-      btn.className="kind-"+(o.kind||"amber")+(o.ready?" ready":" dim");
-      btn.innerHTML=o.btn+"<small>"+(o.ready?"Tekan tombol ini":(o.needMove?"Ikuti panah dulu":"Tunggu…"))+"</small>";
-      btn.setAttribute("aria-disabled",o.ready?"false":"true");
+      /* selama tutorial tombol besar selalu ada; sesudahnya tombol aksi
+         kontekstual hanya muncul saat pemain dekat objek yang bisa dipakai */
+      var showBtn=showGuide||o.ready;
+      btn.hidden=!showBtn;
+      if(showBtn){
+        btn.className="kind-"+(o.kind||"amber")+(o.ready?" ready":" dim");
+        btn.innerHTML=o.btn+(showGuide
+          ?"<small>"+(o.ready?"Tekan tombol ini":(o.needMove?"Ikuti panah dulu":"Tunggu\u2026"))+"</small>"
+          :"");
+        btn.setAttribute("aria-disabled",o.ready?"false":"true");
+      }
     }
   }
   el.classList.toggle("mini",mini);
-  /* panah penunjuk arah + jarak ke objek langkah ini */
+  /* panah penunjuk arah + jarak: hanya selama petunjuk tampil */
   var arrow=$("objArrow");
-  if(o.needMove&&o.target&&TARGET_POS[o.target]){
+  if(showGuide&&o.needMove&&o.target&&TARGET_POS[o.target]){
     var tp=TARGET_POS[o.target];
     var dx=tp.x-S.G.pjlX, dy=tp.y-S.G.pjlY;
     var fx=-Math.sin(S.G.yaw), fy=-Math.cos(S.G.yaw);
@@ -188,8 +221,13 @@ export function refreshObjective(){
     var rel=Math.atan2(dx*rx+dy*ry,dx*fx+dy*fy);
     arrow.hidden=false;
     $("objArrowI").style.transform="rotate("+rel+"rad)";
-    $("objDist").textContent="· "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
+    $("objDist").textContent="\u00b7 "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
   }else{ arrow.hidden=true; $("objDist").textContent=""; }
-  S.G.objective=o.task; S.G.objectiveTarget=o.target;
-  S.G.objectiveAction=o.action; S.G.objectiveDanger=!!o.danger; S.G.objectiveNeedMove=!!o.needMove;
+  /* penanda dunia (beam/kerucut/cincin, glow panel & buku) ikut hilang
+     setelah tutorial; penanda penerobos tetap saat darurat */
+  S.G.objective=o.task;
+  S.G.objectiveTarget=(showGuide||emergency)?o.target:null;
+  S.G.objectiveAction=(showGuide||emergency)?o.action:null;
+  S.G.objectiveDanger=!!o.danger; S.G.objectiveNeedMove=!!o.needMove;
+  S.G.guideVisible=showGuide;
 }

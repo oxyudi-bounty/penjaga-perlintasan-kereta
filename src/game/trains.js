@@ -45,7 +45,7 @@ export function startRinging(tr){
 export function answerPhone(){
   var tr=S.G.cycleTrain;
   var _o=currentObjective();
-  if(!_o||_o.action!=="phone"||!_o.ready){ warnWrong(_o,"Belum waktunya angkat telepon — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="phone"||!_o.ready){ warnWrong(_o,"Belum waktunya angkat telepon"); return; }
   if(!tr||tr.state==="done"||tr.phoneAnswered){
     toast(tr?("PPKA: belum ada KA baru. Jadwal berikutnya lihat "+(isTouchDevice()?"tombol ☰.":"Tab.")):"PPKA: jalur kosong, tetap waspada.","");
     return;

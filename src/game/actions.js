@@ -11,7 +11,7 @@ import { fireKaret } from '../world/scene.js';
 export function actSireneBtn(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="sirene"||!_o.ready){ warnWrong(_o,"Belum waktunya SIRINE — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="sirene"||!_o.ready){ warnWrong(_o,"Belum waktunya SIRINE"); return; }
   audio();
   S.G.sirene=!S.G.sirene;
   sireneSound(S.G.sirene);
@@ -40,7 +40,7 @@ export function actSireneBtn(){
 export function actTutup(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="tutup"||!_o.ready){ warnWrong(_o,"Belum waktunya TUTUP — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="tutup"||!_o.ready){ warnWrong(_o,"Belum waktunya TUTUP"); return; }
   audio(); sndClank();
   if(S.G.barrierState==="closed"){ toast("Palang sudah tertutup",""); return; }
   S.G.barrierState="closing";
@@ -62,7 +62,7 @@ export function actStop(){
 export function actBuka(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="buka"||!_o.ready){ warnWrong(_o,"Belum waktunya BUKA — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="buka"||!_o.ready){ warnWrong(_o,"Belum waktunya BUKA"); return; }
   audio(); sndClank();
   if(S.G.barrierState==="open"){ toast("Palang sudah terbuka",""); return; }
   S.G.barrierState="opening";
@@ -90,7 +90,7 @@ export function actBuka(){
 export function actBook(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="book"||!_o.ready){ warnWrong(_o,"Belum waktunya mencatat — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="book"||!_o.ready){ warnWrong(_o,"Belum waktunya mencatat"); return; }
   audio();
   var tr=S.G.cycleTrain;
   if(tr&&tr.tailClear&&!tr.logged){
@@ -110,7 +110,7 @@ export function actBook(){
 export function actSemboyan(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused||S.G.semboyanCd>0) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="semboyan"||!_o.ready){ warnWrong(_o,"Belum waktunya semboyan — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="semboyan"||!_o.ready){ warnWrong(_o,"Belum waktunya semboyan"); return; }
   audio(); S.G.semboyanCd=0.9;
   var tr=S.G.activeTrain;
   if(S.G.cycleTrain) S.G.cycleTrain.watched=true; /* semboyan hanya bisa dari titik awas */
@@ -191,7 +191,7 @@ export function actKaret(){
     var rv=recklessActive();
     warnWrong(_o,rv&&rv.recklessPhase==="approach"
       ?"Motor nekat mendekat — tunggu ia mengangkat palang"
-      :"Belum ada penerobos — ikuti langkah di atas");
+      :"Belum ada penerobos");
     return;
   }
   audio(); S.G.karetCd=0.85;
