@@ -31,6 +31,8 @@ export function placeTrainFront(tr){
 }
 export function startRinging(tr){
   tr.state="ringing"; tr.tArrive=PHONE_ETA; tr.eta=PHONE_ETA; tr.ringAt=S.G.t;
+  S.G.phoneRingAcc=0;
+  if(S.G.barrierState==="closed"&&!tr.closedAt) tr.closedAt=S.G.t;
   S.G.activeTrain=tr; S.G.cycleTrain=tr;
   if(S.G.sirene) tr.sireneDone=true;
   if(S.bookStampMesh) S.bookStampMesh.visible=false;
@@ -63,7 +65,7 @@ export function updateTrain(dt){
     /* pengereman semboyan merah memperlambat hitung mundur kedatangan */
     if(tr.state==="braking"){
       tr.brakeRate=Math.max(0,tr.brakeRate-dt*0.55);
-      if(tr.brakeRate<=0.02&&tr.tArrive>4){
+      if(tr.brakeRate<=0.02&&tr.tArrive>1.5){
         tr.state="stopped"; tr.brakeRate=0;
         log(tr.no+" berhenti sebelum perlintasan.");
         banner("<b>"+tr.no+" berhenti.</b> Bersihkan perlintasan, tutup palang, lalu beri semboyan hijau.",false,7);
@@ -89,7 +91,7 @@ export function updateTrain(dt){
       }
     }
     /* motor penerobos muncul saat palang menutup/tertutup */
-    if(!tr.recklessSpawned&&tr.tArrive<19&&tr.tArrive>12&&(S.G.barrierState==="closing"||S.G.barrierState==="closed"||S.G.sirene)){
+    if(!tr.recklessSpawned&&tr.tArrive<21&&tr.tArrive>10&&(S.G.barrierState==="closing"||S.G.barrierState==="closed"||S.G.sirene)){
       if(spawnReckless()) tr.recklessSpawned=true;
     }
     if(!tr.hornDone&&trainDist(tr)<720){
@@ -135,7 +137,7 @@ export function scoreClosure(tr){
   if(tr.scoredClose) return; tr.scoredClose=true;
   if(S.G.barrier>=0.95){
     var early=tr.closedAt?tr.enteredAt-tr.closedAt:99;
-    if(early>=2&&early<=30){
+    if(early>=2&&early<=34){
       tr.closedOnTime=true;
       addScore(8,"Palang tertutup tepat waktu untuk "+tr.no);
     }else if(early>30){
@@ -160,18 +162,27 @@ export function crash(tr,v){
   $("objective").hidden=true; $("btnAction").hidden=true;
   banner("<b>TABRAKAN!</b> "+tr.no+" menghantam "+v.kind+" di perlintasan.",true,99);
   log("TABRAKAN "+tr.no+" dengan "+v.kind+"!");
+  var crashedGame=S.G;
   setTimeout(function(){
+    if(S.G!==crashedGame||S.G.phase!=="crashed") return; /* dinas sudah diulang: jangan bunuh game baru */
     endShift(false,"Tabrakan di JPL 147: "+tr.no+" menghantam "+v.kind+" di rel. Dinas dihentikan untuk investigasi — perlu mengulang.");
   },1700);
 }
 export function spawnReckless(){
-  for(var i=0;i<S.G.vehicles.length;i++){
-    var o=S.G.vehicles[i];
-    if(o.dir===1&&Math.abs(o.y-(STOP_DOWN-520))<110) return false;
-  }
+  var spot=null;
+  [STOP_DOWN-520,STOP_DOWN-640,STOP_DOWN-780].forEach(function(y){
+    if(spot!==null) return;
+    var clear=true;
+    for(var i=0;i<S.G.vehicles.length;i++){
+      var o=S.G.vehicles[i];
+      if(o.dir===1&&Math.abs(o.y-y)<110){ clear=false; break; }
+    }
+    if(clear) spot=y;
+  });
+  if(spot===null) return false;
   var v=spawnVehicle({dir:1,kind:"motor",reckless:true});
   if(!v) return false;
-  v.y=STOP_DOWN-520; v.speed=v.cruise=150;
+  v.y=spot; v.speed=v.cruise=150;
   v.recklessPhase="approach"; v.liftTimer=0;
   return true;
 }
@@ -198,12 +209,12 @@ export function currentObjective(){
       action:"wait",btn:"Tunggu telepon",ready:false,target:"phone",needMove:false,kind:"amber"};
   }
   var urgent=!tr.entered&&tr.tArrive<11, eta=etaHint(tr), near;
-  if(!tr.phoneAnswered&&!tr.phoneMissed){
+  if(!tr.tailClear&&!tr.phoneAnswered&&!tr.phoneMissed){
     near=distTo(TARGET_POS.phone)<=90;
     return {step:1,task:"Angkat telepon",hint:eta+(near?"Tekan tombol besar di kanan bawah":"Jalan ke telepon merah, ikuti panah"),
       action:"phone",btn:near?"Angkat telepon":"Ke telepon dulu",ready:near,target:"phone",needMove:!near,danger:urgent,kind:"red"};
   }
-  if(!tr.sireneDone){
+  if(!tr.tailClear&&!tr.sireneDone){ /* KA sudah lewat: jangan macet di langkah sirine */
     near=distTo(TARGET_POS.panel)<=90;
     return {step:2,task:"Tekan SIRINE",hint:eta+(near?"Tombol biru di panel menyala — tekan tombol besar":"Jalan ke panel, ikuti panah"),
       action:"sirene",btn:near?"Sirine":"Ke panel dulu",ready:near,target:"panel",needMove:!near,danger:urgent,kind:"blue"};
@@ -264,7 +275,10 @@ export function resolveCycleIfDone(){
   if(!tr||!tr.tailClear) return;
   var opened=S.G.barrierState==="open";
   if((opened&&tr.logged)||S.G.t>tr.resolveBy){
-    if(!opened) log("Palang terlambat dibuka setelah "+tr.no+".");
+    if(!opened){
+      log("Palang terlambat dibuka setelah "+tr.no+".");
+      if(S.G.barrierState!=="open") S.G.barrierState="opening"; /* jangan wariskan palang tertutup ke KA berikut */
+    }
     if(!tr.logged) log("Buku dinas tidak dicatat untuk "+tr.no+".");
     if(S.G.sirene){ S.G.sirene=false; sireneSound(false); }
     S.G.cycleTrain=null;

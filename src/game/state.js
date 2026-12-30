@@ -37,8 +37,8 @@ export function newGame(){
     };
   });
   return {
-    phase:"playing", paused:false, pausedBySchedule:false, t:0,
-    clockMin:7*60+8,
+    phase:"playing", paused:false, pausedManual:false, pausedBySchedule:false, pausedByRotate:false, t:0,
+    clockMin:7*60,
     score:0, safety:100, violations:0, served:0,
     barrier:0, barrierState:"open", barrierClosedSince:0, /* open|closing|closed|opening|stopped */
     barrierLift:[0,0], /* angkatan palang oleh penerobos: [utara, selatan] */
@@ -47,7 +47,7 @@ export function newGame(){
     pjlX:612, pjlY:652, yaw:1.85, pitch:-0.03, walkPhase:0, speedNow:0, warnedTrackFor:-1,
     vehicles:[], spawnTimer:0.4, trains:trains,
     activeTrain:null, cycleTrain:null, nextIdx:0,
-    karetCd:0, semboyanCd:0, flowPenaltyAcc:0, crashInfo:null,
+    karetCd:0, karetPending:null, semboyanCd:0, flowPenaltyAcc:0, crashInfo:null,
     bannerUntil:0, shake:0, phoneRingAcc:0, objective:"", objectiveDanger:false
   };
 }

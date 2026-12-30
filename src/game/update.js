@@ -1,6 +1,6 @@
 import { audio, sndClank, sndStep, sndWarn } from '../audio/audio.js';
 import { movePlayer } from '../controls/player.js';
-import { actBook, actBuka, actKaret, actSemboyan, actSireneBtn, actTutup } from './actions.js';
+import { actBook, actBuka, actKaret, actSemboyan, actSireneBtn, actTutup, resolveKaretHit } from './actions.js';
 import { PHONE_ETA, S } from './state.js';
 import { TARGET_POS, answerPhone, currentObjective, recklessActive, resolveCycleIfDone, startRinging, updateTrain } from './trains.js';
 import { updateVehicles } from './vehicles.js';
@@ -21,15 +21,31 @@ export function update(dt){
   var tr=S.G.cycleTrain;
   if(tr&&!tr.tailClear) S.G.clockMin+=dt*(3/PHONE_ETA);
   else if(tr) S.G.clockMin+=dt*0.055;
-  else S.G.clockMin+=dt*2.0;
+  else S.G.clockMin+=dt*2.2;
 
   /* telepon berdering saat jadwal mendekat */
-  if(!S.G.cycleTrain&&S.G.nextIdx<S.G.trains.length){
+  if(!S.G.cycleTrain&&S.G.nextIdx<S.G.trains.length&&
+     (!S.G.activeTrain||S.G.activeTrain.state==="done")){
     var nx=S.G.trains[S.G.nextIdx];
     if(S.G.clockMin>=nx.time-3) startRinging(nx);
   }
 
   movePlayer(dt);
+
+  /* karet gelang: kena ditentukan logika game, bukan animasi 3D */
+  if(S.G.karetPending&&S.G.t>=S.G.karetPending.at){
+    var kv=S.G.karetPending.veh; S.G.karetPending=null;
+    resolveKaretHit(kv);
+  }
+  /* di titik awas, kamera perlahan menghadap perlintasan (kecuali baru diseret) */
+  var _o=currentObjective();
+  if(_o&&(_o.action==="semboyan"||_o.action==="awasi")&&
+     performance.now()-(S.lastLookAt||0)>2500){
+    var dx=360-S.G.pjlX, dy=451-S.G.pjlY;
+    var want=Math.atan2(-dx,-dy);
+    var diff=((want-S.G.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+    S.G.yaw+=diff*Math.min(1,dt*1.8);
+  }
 
   /* gerakan palang */
   if(S.G.barrierState==="closing"){
@@ -60,7 +76,7 @@ export function update(dt){
 
   /* penalti palang tertutup terlalu lama tanpa KA */
   var ct2=S.G.cycleTrain;
-  var noTrainSoon=!ct2||(!ct2.tailClear&&ct2.tArrive>24);
+  var noTrainSoon=!ct2; /* saat KA dilayani, tutup awal memang prosedur: jangan penalti */
   var closedLong=S.G.barrierClosedSince&&S.G.t-S.G.barrierClosedSince>3;
   var overdueOpen=ct2&&ct2.tailClear&&S.G.barrierState==="closed"&&S.G.t-ct2.tailAt>13;
   if(S.G.barrier>0.9&&((noTrainSoon&&closedLong)||overdueOpen)){
@@ -90,7 +106,11 @@ export function warnWrong(o,msg){
 export function pressAction(){
   if(!S.G||S.G.phase!=="playing") return;
   audio();
-  if(S.G.paused){ toast("Sedang jeda — tekan ▶ untuk lanjut","minus"); return; }
+  if(S.G.paused){
+    if(!S.G.pausedBySchedule&&!S.G.pausedByRotate)
+      toast("Sedang jeda — tekan ▶ untuk lanjut","minus");
+    return;
+  }
   var o=currentObjective();
   if(!o) return;
   if(!o.ready){ warnWrong(o); return; }

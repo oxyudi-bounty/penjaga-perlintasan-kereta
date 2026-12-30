@@ -26,6 +26,7 @@ export function actSireneBtn(){
         else log("Sirene + lampu papan Andreas menyala.");
       }
     }else{
+      tr.sireneDone=true;
       log("Sirene menyala padahal belum ada KA.");
       toast("Belum ada KA — kendaraan berhenti percuma","minus");
     }
@@ -112,6 +113,7 @@ export function actSemboyan(){
   if(!_o||_o.action!=="semboyan"||!_o.ready){ warnWrong(_o,"Belum waktunya semboyan — ikuti langkah di atas"); return; }
   audio(); S.G.semboyanCd=0.9;
   var tr=S.G.activeTrain;
+  if(S.G.cycleTrain) S.G.cycleTrain.watched=true; /* semboyan hanya bisa dari titik awas */
   var danger=!crossingClear()||!!recklessInZone()||(tr&&!tr.entered&&S.G.barrier<0.9&&tr.tArrive<12);
   if(tr&&!tr.entered&&(danger||tr.state==="stopped"||tr.state==="braking")){
     /* semboyan merah S.3 / hijau untuk jalan lagi */
@@ -141,6 +143,13 @@ export function actSemboyan(){
     }
     refreshHUD(); return;
   }
+  if(tr&&tr.entered&&danger){
+    /* KA sudah masuk perlintasan: semboyan merah tidak bisa menghentikan, jangan macet */
+    S.G.flagWave=2.6; S.G.flagColor="red";
+    tr.semboyanGiven=true;
+    toast("KA sudah masuk — awasi sampai ekor lewat","minus");
+    refreshHUD(); return;
+  }
   /* semboyan hijau aman */
   S.G.flagWave=2.6; S.G.flagColor="green";
   tone(1047,0.2,"sine",0.07);
@@ -163,13 +172,33 @@ export function recklessInZone(){
   var v=recklessActive();
   return v&&vehicleInZone(v)?v:null;
 }
+export function resolveKaretHit(v){
+  if(!v||!v.reckless||v.passed) return;
+  if(vehicleInZone(v)){
+    v.cruise=300; v.speed=300; v.warned=false; /* sudah kena: jangan penalti lolos */
+    addScore(3,"Karet gelang kena — penerobos buru-buru keluar rel");
+  }else{
+    v.reckless=false; v.warned=false; v.recklessPhase="stopped"; v.speed=0;
+    addScore(6,"Jepretan karet gelang menghentikan motor penerobos!");
+    banner("<b>Kena!</b> Motor penerobos berhenti dan mengantre seperti yang lain.",false,5);
+    log("Motor penerobos dihentikan dengan karet gelang.");
+  }
+}
 export function actKaret(){
   if(!S.G||S.G.phase!=="playing"||S.G.paused||S.G.karetCd>0) return;
   var _o=currentObjective();
-  if(!_o||_o.action!=="karet"||!_o.ready){ warnWrong(_o,"Belum ada penerobos — ikuti langkah di atas"); return; }
+  if(!_o||_o.action!=="karet"||!_o.ready){
+    var rv=recklessActive();
+    warnWrong(_o,rv&&rv.recklessPhase==="approach"
+      ?"Motor nekat mendekat — tunggu ia mengangkat palang"
+      :"Belum ada penerobos — ikuti langkah di atas");
+    return;
+  }
   audio(); S.G.karetCd=0.85;
   sndSnap();
-  fireKaret(); /* visual + uji kena penerobos */
+  var target=recklessActive();
+  if(target) S.G.karetPending={veh:target,at:S.G.t+0.32}; /* kena via logika, walau 3D gagal */
+  fireKaret(); /* visual saja */
   refreshHUD();
 }
 export function interact(action){
