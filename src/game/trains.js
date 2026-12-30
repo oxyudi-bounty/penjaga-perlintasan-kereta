@@ -4,7 +4,7 @@ import { recklessInZone } from './actions.js';
 import { PHONE_ETA, ROAD_W, ROAD_X, S, STOP_DOWN, TRACK_Y, W } from './state.js';
 import { warnWrong } from './update.js';
 import { crossingClear, spawnVehicle, vehicleInZone } from './vehicles.js';
-import { $, addScore, banner, fmtClock, log, toast } from '../ui/dom.js';
+import { $, addScore, banner, fmtClock, isTouchDevice, log, toast } from '../ui/dom.js';
 import { endShift } from '../ui/hud.js';
 
 /* ============ Kereta ============ */
@@ -47,7 +47,7 @@ export function answerPhone(){
   var _o=currentObjective();
   if(!_o||_o.action!=="phone"||!_o.ready){ warnWrong(_o,"Belum waktunya angkat telepon — ikuti langkah di atas"); return; }
   if(!tr||tr.state==="done"||tr.phoneAnswered){
-    toast(tr?("PPKA: belum ada KA baru. Jadwal berikutnya lihat Tab."):"PPKA: jalur kosong, tetap waspada.","");
+    toast(tr?("PPKA: belum ada KA baru. Jadwal berikutnya lihat "+(isTouchDevice()?"tombol ☰.":"Tab.")):"PPKA: jalur kosong, tetap waspada.","");
     return;
   }
   if(tr.phoneMissed){ toast("Telepon sudah berhenti berdering — KA keburu dekat!","minus"); return; }
@@ -235,7 +235,7 @@ export function currentObjective(){
     var atWatch=!insidePos()&&distTo(TARGET_POS.watch)<=78;
     if(!atWatch)
       return {step:4,task:"Keluar pos, awasi kereta",
-        hint:insidePos()?"Jalan pakai joystick, ikuti panah ke lingkaran kuning":"Jalan ke lingkaran kuning di samping perlintasan",
+        hint:insidePos()?(isTouchDevice()?"Jalan pakai joystick, ikuti panah ke lingkaran kuning":"Jalan pakai WASD, ikuti panah ke lingkaran kuning"):"Jalan ke lingkaran kuning di samping perlintasan",
         action:"watch",btn:"Ke lingkaran kuning",ready:false,target:"watch",needMove:true,danger:false,kind:"green"};
     if(!tr.semboyanGiven||tr.state==="stopped"||tr.state==="braking"){
       var red=!crossingClear()||!!recklessInZone()||(tr.state!=="stopped"&&S.G.barrier<0.9);

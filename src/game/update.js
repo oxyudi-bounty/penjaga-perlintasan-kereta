@@ -90,6 +90,13 @@ export function update(dt){
   refreshObjective();
 }
 S.prevStepVal=null, S.lastObjKey="", S.objFlashTimer=null;
+S.objExpandKey=null, S.objExpandUntil=0;
+export function expandObjective(){
+  /* ketuk bar kecil untuk membaca petunjuk penuh lagi sebentar */
+  if(!S.G||S.G.phase!=="playing") return;
+  S.objExpandUntil=S.G.t+2.5;
+  var el=$("objective"); if(el) el.classList.remove("mini");
+}
 export function warnWrong(o,msg){
   sndWarn();
   var btn=$("btnAction");
@@ -128,10 +135,18 @@ export function refreshObjective(){
   var o=(S.G&&S.G.phase==="playing")?currentObjective():null;
   if(!o){
     el.hidden=true; if(btn) btn.hidden=true;
-    S.prevStepVal=null; S.lastObjKey="";
+    S.prevStepVal=null; S.lastObjKey=""; S.objExpandKey=null;
     if(S.G){ S.G.objectiveTarget=null; S.G.objectiveAction=null; }
     return;
   }
+  /* petunjuk besar hanya sesaat saat tugas berubah, lalu menyusut jadi
+     bar kecil satu baris di atas layar agar tidak menutupi pandangan */
+  var expandKey=[S.G.nextIdx,o.step,o.action,o.task].join("|");
+  if(expandKey!==S.objExpandKey){
+    S.objExpandKey=expandKey;
+    S.objExpandUntil=S.G.t+2.5;
+  }
+  var mini=S.G.t>=S.objExpandUntil;
   el.hidden=false;
   /* umpan balik langkah benar: bunyi + kilatan hijau saat langkah naik */
   var val=S.G.nextIdx*10+o.step;
@@ -146,10 +161,10 @@ export function refreshObjective(){
   var key=[o.step,o.task,o.hint,o.btn,o.ready,o.danger,tr?tr.no:""].join("|");
   if(key!==S.lastObjKey){
     S.lastObjKey=key;
-    $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+" dari 6"+(tr?" · "+tr.no:"");
+    $("objStep").textContent=o.step===0?"Siap-siap":"Langkah "+o.step+"/6";
     $("objTask").textContent=o.task;
     $("objHint").textContent=o.hint;
-    el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"");
+    el.className="objective"+(o.danger?" danger":"")+(el.classList.contains("flash")?" flash":"")+(mini?" mini":"");
     var dots=$("objDots").children;
     for(var i=0;i<dots.length;i++){
       dots[i].className=i<o.step-1?"done":(i===o.step-1?"now":"");
@@ -162,6 +177,7 @@ export function refreshObjective(){
       btn.setAttribute("aria-disabled",o.ready?"false":"true");
     }
   }
+  el.classList.toggle("mini",mini);
   /* panah penunjuk arah + jarak ke objek langkah ini */
   var arrow=$("objArrow");
   if(o.needMove&&o.target&&TARGET_POS[o.target]){
@@ -172,10 +188,8 @@ export function refreshObjective(){
     var rel=Math.atan2(dx*rx+dy*ry,dx*fx+dy*fy);
     arrow.hidden=false;
     $("objArrowI").style.transform="rotate("+rel+"rad)";
-    var distTxt=" · "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
-    if($("objHint").textContent.indexOf(" m")<0) $("objHint").textContent=o.hint+distTxt;
-    else $("objHint").textContent=o.hint+distTxt;
-  }else arrow.hidden=true;
+    $("objDist").textContent="· "+Math.max(1,Math.round(Math.hypot(dx,dy)/10))+" m";
+  }else{ arrow.hidden=true; $("objDist").textContent=""; }
   S.G.objective=o.task; S.G.objectiveTarget=o.target;
   S.G.objectiveAction=o.action; S.G.objectiveDanger=!!o.danger; S.G.objectiveNeedMove=!!o.needMove;
 }

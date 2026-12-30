@@ -1,5 +1,5 @@
 import { H, LANE_DOWN, LANE_UP, S, STOP_DOWN, STOP_UP, VEH_COLORS, ZONE_BOT, ZONE_TOP } from './state.js';
-import { addScore, banner, log } from '../ui/dom.js';
+import { addScore, banner, isTouchDevice, log } from '../ui/dom.js';
 
 /* ============ Kendaraan ============ */
 export function spawnVehicle(opts){
@@ -60,12 +60,12 @@ export function updateVehicles(dt){
       if(v.recklessPhase==="approach"){
         if(stop&&distToLine<190&&distToLine>0&&!v.warned){
           v.warned=true;
-          banner("<b>Motor nekat!</b> Siapkan karet (K)",true,4);
+          banner(isTouchDevice()?"<b>Motor nekat!</b> Siapkan tombol KARET GELANG":"<b>Motor nekat!</b> Siapkan karet (K)",true,3);
           log("Motor nekat mendekati palang tertutup.");
         }
         if(S.G.barrier>0.85&&distToLine<=26&&distToLine>-10){
           v.recklessPhase="lift"; v.liftTimer=0; want=0;
-          banner("<b>Palang diangkat!</b> Jepret karet (K)!",true,4);
+          banner(isTouchDevice()?"<b>Palang diangkat!</b> Tekan tombol KARET GELANG!":"<b>Palang diangkat!</b> Jepret karet (K)!",true,3);
           log("Penerobos mengangkat palang!");
         }else if(stop&&!enteredZone){
           if(distToLine<150) want=Math.min(want,Math.max(38,distToLine*1.7));
