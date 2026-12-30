@@ -4,7 +4,7 @@ import { S } from '../game/state.js';
 S.AC=null; S.soundOn=true; S.sireneNodes=null;
 export function audio(){
   if(!S.AC){ try{ S.AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ S.AC=null; } }
-  if(S.AC&&S.AC.state==="suspended") S.AC.resume();
+  if(S.AC&&S.AC.state==="suspended"){ var p=S.AC.resume(); if(p&&p.catch) p.catch(function(){}); }
   return S.AC;
 }
 export function tone(freq,dur,type,vol,when,slideTo){
