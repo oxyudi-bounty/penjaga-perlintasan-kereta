@@ -1,7 +1,7 @@
 import { audio, sireneSound } from '../audio/audio.js';
 import { S, SCHEDULE, newGame } from '../game/state.js';
 import { refreshObjective } from '../game/update.js';
-import { $, banner, fmtClock, log } from './dom.js';
+import { $, banner, fmtClock, hideBanner, log } from './dom.js';
 
 /* ============ HUD, jadwal, hasil ============ */
 export function finalScore(){
@@ -103,10 +103,10 @@ export function startShift(){
   if(S.bookStampMesh) S.bookStampMesh.visible=false;
   $("menuOverlay").hidden=true; $("endOverlay").hidden=true; $("scheduleOverlay").hidden=true;
   $("logList").innerHTML="";
-  S.prevStepVal=null; S.lastObjKey="";
-  $("banner").hidden=true; $("toast").className="toast";
+  S.prevStepVal=null; S.lastObjKey=""; S.objExpandKey=null;
+  hideBanner(); $("toast").className="toast";
   log("Serah terima dinas pagi JPL 147. Inventaris: HT, bendera merah & hijau, lentera, karet gelang — lengkap.");
-  banner("<b>Dinas pagi</b> · KA pertama "+fmtClock(SCHEDULE[0].time),false,5);
+  banner("<b>Dinas pagi</b> · KA pertama "+fmtClock(SCHEDULE[0].time),false,2.8);
   checkOrientation();
   refreshObjective(); refreshHUD();
 }
@@ -124,7 +124,7 @@ export function categoryCounts(){
 }
 export function endShift(won,reason){
   if(!S.G||S.G.phase==="ended") return;
-  S.G.phase="ended"; sireneSound(false);
+  S.G.phase="ended"; sireneSound(false); hideBanner(); $("toast").className="toast";
   $("scheduleOverlay").hidden=true;
   S.G.pausedBySchedule=false; S.G.pausedManual=false; S.G.pausedByRotate=false; refreshPaused();
   document.body.classList.remove("playing");

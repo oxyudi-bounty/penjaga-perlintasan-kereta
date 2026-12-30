@@ -8,17 +8,32 @@ export function fmtClock(min){
   var h=Math.floor(min/60), m=min%60;
   return (h<10?"0":"")+h+"."+(m<10?"0":"")+m;
 }
+export function isTouchDevice(){
+  return (window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||"ontouchstart" in window;
+}
 S.toastTimer=null;
 export function toast(msg,kind){
   var el=$("toast"); el.textContent=msg;
   el.className="toast show "+(kind||"");
   clearTimeout(S.toastTimer);
-  S.toastTimer=setTimeout(function(){el.className="toast";},2400);
+  S.toastTimer=setTimeout(function(){el.className="toast";},2000);
+}
+S.bannerTimer=null; S.bannerFadeTimer=null;
+export function hideBanner(){
+  clearTimeout(S.bannerTimer); clearTimeout(S.bannerFadeTimer);
+  var el=$("banner"); if(el){ el.hidden=true; el.classList.remove("fade"); }
+  if(S.G) S.G.bannerUntil=0;
 }
 export function banner(html,danger,secs){
+  /* pesan sesaat saja: tidak ada banner yang menetap menutupi layar,
+     berapa pun durasi yang diminta pemanggil (jeda/tabrak sekalipun) */
   var el=$("banner"); el.innerHTML=html; el.hidden=false;
   el.className="banner"+(danger?" danger":"");
-  if(S.G) S.G.bannerUntil=S.G.t+(secs||6);
+  var dur=Math.max(1.6,Math.min(secs||3,danger?3.2:2.8));
+  if(S.G) S.G.bannerUntil=S.G.t+dur;
+  clearTimeout(S.bannerTimer); clearTimeout(S.bannerFadeTimer);
+  S.bannerFadeTimer=setTimeout(function(){ el.classList.add("fade"); },Math.max(0,dur*1000-300));
+  S.bannerTimer=setTimeout(hideBanner,dur*1000);
 }
 export function log(msg){
   var ul=$("logList"), li=document.createElement("li");
